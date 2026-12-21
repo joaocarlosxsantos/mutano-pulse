@@ -22,6 +22,22 @@ Configure as variáveis abaixo no ambiente local (`.env`) e no projeto Vercel (c
 - `APP_ENCRYPTION_KEY` — Chave para cifrar os segredos de snapshot dos sites em AES-256-GCM.
 - `CRON_SECRET` — Token Bearer (>= 32 caracteres, sem placeholders) para autenticar `GET`/`POST` em `/api/cron/health`.
 - `ADMIN_INITIAL_PASSWORD` — Senha inicial temporária usada apenas pelo script `admin:seed` (>= 8 caracteres; troca obrigatória no primeiro login).
+- `PULSE_MCP_TOKEN` — Token Bearer do servidor MCP em `/api/mcp` (>= 32 caracteres, sem placeholders). Se ausente ou inválido, o endpoint responde 401.
+
+## Conectar um Agente ao MCP
+
+O endpoint `POST /api/mcp` implementa MCP (Streamable HTTP, JSON-RPC 2.0, protocolo `2025-03-26`). Envie o token no header:
+
+```bash
+curl -X POST https://<seu-dominio>/api/mcp \
+  -H "Authorization: Bearer $PULSE_MCP_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+Ferramentas: `pulse_get_overview`, `pulse_list_sites`, `pulse_get_site_details`, `pulse_get_incidents` (somente leitura) e `pulse_refresh_sites` (atualiza health e snapshot). Limite: 60 requisições por minuto por IP; corpo até 16 KiB.
+
+Atenção: `pulse_get_site_details` com `includeUsers: true` devolve dados pessoais de usuários dos sites (nomes, status, atividade). E-mails são omitidos, mas o retorno ainda contém dados pessoais. Peça-os só quando necessário e não os replique em logs ou em canais públicos.
 
 ## Comandos Principais
 
