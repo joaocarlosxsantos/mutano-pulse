@@ -147,6 +147,8 @@ export function SiteDailyAccessChart({
           <XAxis
             dataKey="day"
             tickFormatter={formatShortDayPtBr}
+                minTickGap={56}
+                interval="preserveStartEnd"
             tick={AXIS_TICK}
             tickLine={false}
             axisLine={{ stroke: "var(--border)" }}
@@ -302,6 +304,8 @@ export function UserGrowthTimeline({
               <XAxis
                 dataKey="day"
                 tickFormatter={formatShortDayPtBr}
+                minTickGap={56}
+                interval="preserveStartEnd"
                 tick={AXIS_TICK}
                 tickLine={false}
                 axisLine={{ stroke: "var(--border)" }}
@@ -395,6 +399,8 @@ export function ProductSeriesChart({
               <XAxis
                 dataKey="day"
                 tickFormatter={formatShortDayPtBr}
+                minTickGap={56}
+                interval="preserveStartEnd"
                 tick={AXIS_TICK}
                 tickLine={false}
                 axisLine={{ stroke: "var(--border)" }}
@@ -546,6 +552,8 @@ export function UsersAndActivityChart({
               <XAxis
                 dataKey="day"
                 tickFormatter={formatShortDayPtBr}
+                minTickGap={56}
+                interval="preserveStartEnd"
                 tick={AXIS_TICK}
                 tickLine={false}
                 axisLine={{ stroke: "var(--border)" }}
