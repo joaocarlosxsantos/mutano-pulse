@@ -725,7 +725,7 @@ export function SitesManager({
                     id="site-name"
                     value={formState.name}
                     onChange={(e) => handleNameChange(e.target.value)}
-                    placeholder="Mutano Contas"
+                    placeholder="Nome do site"
                     required
                     maxLength={80}
                   />
@@ -744,7 +744,7 @@ export function SitesManager({
                       setSlugTouched(true);
                       setFormState((prev) => ({ ...prev, slug: e.target.value }));
                     }}
-                    placeholder="mutano-contas"
+                    placeholder="meu-site"
                     required
                     maxLength={48}
                   />
@@ -765,7 +765,7 @@ export function SitesManager({
                     onChange={(e) =>
                       setFormState((prev) => ({ ...prev, baseUrl: e.target.value }))
                     }
-                    placeholder="https://mutanocontas.vercel.app"
+                    placeholder="https://..."
                     required
                   />
                 </Field>
@@ -862,7 +862,7 @@ export function SitesManager({
               <Field
                 label="Origens permitidas (CORS)"
                 htmlFor="site-allowed-origins"
-                hint="Uma origem por linha (ex.: https://mutanocontas.vercel.app)."
+                hint="Uma origem por linha."
                 error={fieldErrors.allowedOrigins}
               >
                 <textarea
@@ -875,7 +875,7 @@ export function SitesManager({
                       allowedOriginsText: e.target.value,
                     }))
                   }
-                  placeholder="https://mutanocontas.vercel.app"
+                  placeholder="https://..."
                   className="w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 font-mono text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--acento)]"
                 />
               </Field>
@@ -929,7 +929,7 @@ export function SitesManager({
                 <Field
                   label="Allowlist de rotas"
                   htmlFor="site-route-allowlist"
-                  hint="Uma rota por linha começando com / (ex.: /painel, /conta/:id)."
+                  hint="Uma rota por linha começando com / (ex.: /painel, /item/:id)."
                   error={fieldErrors.routeAllowlist}
                 >
                   <textarea
@@ -942,7 +942,7 @@ export function SitesManager({
                         routeAllowlistText: e.target.value,
                       }))
                     }
-                    placeholder={"/\n/painel\n/conta/:id"}
+                    placeholder={"/\n/painel\n/item/:id"}
                     className="w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 font-mono text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--acento)]"
                   />
                 </Field>
@@ -964,7 +964,7 @@ export function SitesManager({
                         healthUrl: e.target.value,
                       }))
                     }
-                    placeholder="https://mutanocontas.vercel.app/api/health"
+                    placeholder="https://.../api/health"
                   />
                 </Field>
 
@@ -983,7 +983,7 @@ export function SitesManager({
                         snapshotUrl: e.target.value,
                       }))
                     }
-                    placeholder="https://mutanocontas.vercel.app/api/pulse/snapshot"
+                    placeholder="https://.../api/pulse/snapshot"
                   />
                 </Field>
               </div>

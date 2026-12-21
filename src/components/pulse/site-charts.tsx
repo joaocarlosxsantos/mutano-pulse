@@ -21,7 +21,8 @@ import type {
   SitePingPoint,
   UserGrowthPoint,
 } from "@/server/dashboard/metrics";
-import { formatShortDayPtBr, useIsClient } from "./color-tokens";
+import { formatShortDayPtBr } from "./color-tokens";
+import { useIsClient } from "./use-is-client";
 
 const TOOLTIP_STYLE = {
   backgroundColor: "var(--surface)",

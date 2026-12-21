@@ -23,8 +23,8 @@ import type {
 import {
   formatShortDayPtBr,
   getSiteColorVar,
-  useIsClient,
 } from "./color-tokens";
+import { useIsClient } from "./use-is-client";
 
 export interface OverviewChartsProps {
   series: ComparativeDailyPoint[];
