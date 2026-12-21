@@ -8,6 +8,7 @@ import {
   BarChart,
   CartesianGrid,
   ComposedChart,
+  Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -473,6 +474,183 @@ export function ProductBreakdownChart({
                 dataKey="count"
                 name="Quantidade"
                 fill="var(--text-info)"
+                radius={[4, 4, 0, 0]}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+type DailyPoint = { day: string; count: number };
+type SeriesPoint = { day: string; value: number };
+
+export function UsersAndActivityChart({
+  dailyNew30d,
+  activitySeries,
+}: {
+  dailyNew30d: DailyPoint[];
+  activitySeries: NonNullable<PulseProductSnapshotV1["series"]>[number] | null;
+}) {
+  const isClient = useIsClient();
+
+  const activityByDay = new Map<string, number>(
+    (activitySeries?.points ?? []).map((p: SeriesPoint) => [p.day, p.value]),
+  );
+  const days = new Set<string>([
+    ...dailyNew30d.map((p) => p.day),
+    ...activityByDay.keys(),
+  ]);
+  const data = [...days]
+    .sort()
+    .map((day) => {
+      const newUser = dailyNew30d.find((p) => p.day === day);
+      return {
+        day,
+        newUsers: newUser?.count ?? 0,
+        activity: activityByDay.get(day) ?? null,
+      };
+    });
+
+  return (
+    <Card>
+      <CardHeader
+        title="Usuários novos e atividade"
+        description={
+          activitySeries
+            ? `Cadastros diários (30 dias) e ${activitySeries.title.toLowerCase()}`
+            : "Cadastros diários (30 dias)"
+        }
+      />
+      {data.length === 0 ? (
+        <div className="flex h-48 items-center justify-center rounded-lg border border-dashed border-[var(--border)] bg-[var(--surface-2)]/50 p-4 text-sm text-[var(--text-muted)]">
+          Sem dados diários no período.
+        </div>
+      ) : !isClient ? (
+        <div className="h-48 rounded-lg bg-[var(--surface-2)]" />
+      ) : (
+        <div className="h-52 w-full min-w-0">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart
+              data={data}
+              margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+            >
+              <CartesianGrid
+                vertical={false}
+                strokeDasharray="3 3"
+                stroke="var(--border)"
+                strokeOpacity={0.8}
+              />
+              <XAxis
+                dataKey="day"
+                tickFormatter={formatShortDayPtBr}
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={{ stroke: "var(--border)" }}
+              />
+              <YAxis
+                yAxisId="users"
+                allowDecimals={false}
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={false}
+                width={40}
+              />
+              {activitySeries ? (
+                <YAxis
+                  yAxisId="activity"
+                  orientation="right"
+                  allowDecimals={false}
+                  tick={AXIS_TICK}
+                  tickLine={false}
+                  axisLine={false}
+                  width={44}
+                />
+              ) : null}
+              <Tooltip
+                contentStyle={TOOLTIP_STYLE}
+                labelFormatter={(label) => `Dia ${formatShortDayPtBr(String(label))}`}
+              />
+              {activitySeries ? (
+                <Bar
+                  yAxisId="activity"
+                  dataKey="activity"
+                  name={activitySeries.title}
+                  fill="var(--text-info)"
+                  fillOpacity={0.6}
+                  radius={[4, 4, 0, 0]}
+                />
+              ) : null}
+              <Line
+                yAxisId="users"
+                type="monotone"
+                dataKey="newUsers"
+                name="Novos usuários"
+                stroke="var(--acento)"
+                strokeWidth={2}
+                dot={false}
+              />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+export function UserSegmentsChart({
+  segments,
+}: {
+  segments: NonNullable<PulseProductSnapshotV1["users"]>["segments"];
+}) {
+  const isClient = useIsClient();
+  const items = segments ?? [];
+
+  return (
+    <Card>
+      <CardHeader
+        title="Segmentos de usuários"
+        description="Distribuição por segmento do último snapshot"
+      />
+      {items.length === 0 ? (
+        <div className="flex h-48 items-center justify-center rounded-lg border border-dashed border-[var(--border)] bg-[var(--surface-2)]/50 p-4 text-sm text-[var(--text-muted)]">
+          Sem segmentos informados.
+        </div>
+      ) : !isClient ? (
+        <div className="h-48 rounded-lg bg-[var(--surface-2)]" />
+      ) : (
+        <div className="h-52 w-full min-w-0">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={items}
+              margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+            >
+              <CartesianGrid
+                vertical={false}
+                strokeDasharray="3 3"
+                stroke="var(--border)"
+                strokeOpacity={0.8}
+              />
+              <XAxis
+                dataKey="label"
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={{ stroke: "var(--border)" }}
+              />
+              <YAxis
+                allowDecimals={false}
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={false}
+                width={40}
+              />
+              <Tooltip contentStyle={TOOLTIP_STYLE} />
+              <Bar
+                dataKey="count"
+                name="Usuários"
+                fill="var(--acento)"
                 radius={[4, 4, 0, 0]}
               />
             </BarChart>

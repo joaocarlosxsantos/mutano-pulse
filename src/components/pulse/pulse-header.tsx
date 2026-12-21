@@ -28,6 +28,7 @@ const PERIOD_OPTIONS: ReadonlyArray<{ key: PeriodKey; label: string }> = [
 
 const THEME_STORAGE_KEY = "pulse-theme";
 const THEME_EVENT = "pulse-theme-change";
+const OVERVIEW_REFRESH_LIMIT = 6;
 
 function subscribeTheme(callback: () => void): () => void {
   window.addEventListener(THEME_EVENT, callback);
@@ -142,6 +143,20 @@ export function PulseHeader({
               : "Falha ao atualizar site.",
           );
         }
+      } else {
+        const results = await Promise.allSettled(
+          sites
+            .slice(0, OVERVIEW_REFRESH_LIMIT)
+            .map((site) =>
+              fetch(`/api/sites/${encodeURIComponent(site.slug)}/refresh`, {
+                method: "POST",
+              }),
+            ),
+        );
+        const failed = results.some(
+          (r) => r.status === "rejected" || !r.value.ok,
+        );
+        if (failed) setRefreshError("Falha ao atualizar alguns sites.");
       }
       router.refresh();
     } catch {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { PulseProductSnapshotV1 } from "@/lib/pulse-snapshot";
 import {
   buildComparativeDailySeries,
   buildCumulativeUserGrowth,
@@ -6,6 +7,9 @@ import {
   computeSiteStatus,
   computeUptimePct,
   computeVariationPct,
+  extractAdoptionAlerts,
+  extractAdoptionHighlights,
+  extractProductKpis,
   fillDailyViews,
   MAX_GROWTH_TIMELINE_DAYS,
   parsePeriodParam,
@@ -196,4 +200,71 @@ describe("dashboard metrics pure helpers", () => {
       expect("ref" in point).toBe(false);
     }
   });
+
+  it("extracts product KPIs capped at 3 with format and hint defaults", () => {
+    const payload = snapshotFixture({
+      kpis: [
+        { key: "tx", label: "Transações", value: 1200 },
+        { key: "rate", label: "Taxa", value: 42.5, format: "percent", hint: "7d" },
+        { key: "a", label: "A", value: 1 },
+        { key: "b", label: "B", value: 2 },
+      ],
+    });
+
+    expect(extractProductKpis(payload)).toEqual([
+      { key: "tx", label: "Transações", value: 1200, format: "number", hint: null },
+      { key: "rate", label: "Taxa", value: 42.5, format: "percent", hint: "7d" },
+      { key: "a", label: "A", value: 1, format: "number", hint: null },
+    ]);
+    expect(extractProductKpis(null)).toEqual([]);
+    expect(extractProductKpis(snapshotFixture({}))).toEqual([]);
+  });
+
+  it("keeps only warn and danger adoption items as alerts", () => {
+    const payload = snapshotFixture({
+      adoption: [
+        { key: "of", label: "Open Finance com erro", value: 2, tone: "danger" },
+        { key: "tg", label: "Telegram", value: 0, tone: "warn" },
+        { key: "ok", label: "Contas", value: 10, tone: "ok" },
+        { key: "plain", label: "Metas", value: 3 },
+      ],
+    });
+
+    expect(extractAdoptionAlerts(payload)).toEqual([
+      { key: "of", label: "Open Finance com erro", value: 2, tone: "danger" },
+      { key: "tg", label: "Telegram", value: 0, tone: "warn" },
+    ]);
+    expect(extractAdoptionAlerts(null)).toEqual([]);
+  });
+
+  it("ranks adoption highlights by tone and caps them at 4", () => {
+    const payload = snapshotFixture({
+      adoption: [
+        { key: "p1", label: "P1", value: 1 },
+        { key: "ok1", label: "OK1", value: 1, tone: "ok" },
+        { key: "w1", label: "W1", value: 1, tone: "warn" },
+        { key: "p2", label: "P2", value: 1 },
+        { key: "d1", label: "D1", value: 1, tone: "danger" },
+        { key: "p3", label: "P3", value: 1 },
+      ],
+    });
+
+    expect(extractAdoptionHighlights(payload).map((i) => i.key)).toEqual([
+      "d1",
+      "w1",
+      "ok1",
+      "p1",
+    ]);
+  });
 });
+
+function snapshotFixture(
+  overrides: Partial<PulseProductSnapshotV1>,
+): PulseProductSnapshotV1 {
+  return {
+    schemaVersion: 1,
+    generatedAt: "2026-12-21T12:00:00.000Z",
+    health: { dbOk: true, latencyMs: 12 },
+    ...overrides,
+  };
+}
