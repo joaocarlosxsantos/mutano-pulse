@@ -16,7 +16,8 @@ import { Button, SubmitButton } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { adminLogoutAction } from "@/server/actions/admin-auth";
 import type { HeaderSiteItem, PeriodKey } from "@/server/dashboard/metrics";
-import { SITE_STATUS_META, useIsClient } from "./color-tokens";
+import { SITE_STATUS_META } from "./color-tokens";
+import { useIsClient } from "./use-is-client";
 
 const PERIOD_OPTIONS: ReadonlyArray<{ key: PeriodKey; label: string }> = [
   { key: "today", label: "Hoje" },

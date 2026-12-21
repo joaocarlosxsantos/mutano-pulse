@@ -1,18 +1,5 @@
-"use client";
-
-import { useSyncExternalStore } from "react";
 import type { SiteColorToken } from "@/lib/site-snippets";
 import type { SiteHealthStatus } from "@/server/dashboard/metrics";
-
-const emptySubscribe = () => () => {};
-
-export function useIsClient(): boolean {
-  return useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false,
-  );
-}
 
 const COLOR_TOKEN_VARS: Record<SiteColorToken, string> = {
   accent: "var(--acento)",

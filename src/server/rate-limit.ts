@@ -168,8 +168,8 @@ export async function recordSharedFailure(
       .onConflictDoUpdate({
         target: rateLimits.key,
         set: {
-          count: sql`CASE WHEN ${rateLimits.resetAt} <= ${now} THEN 1 ELSE ${rateLimits.count} + 1 END`,
-          resetAt: sql`CASE WHEN ${rateLimits.resetAt} <= ${now} THEN ${newResetAt} ELSE ${rateLimits.resetAt} END`,
+          count: sql`CASE WHEN ${rateLimits.resetAt} <= ${now.toISOString()}::timestamptz THEN 1 ELSE ${rateLimits.count} + 1 END`,
+          resetAt: sql`CASE WHEN ${rateLimits.resetAt} <= ${now.toISOString()}::timestamptz THEN ${newResetAt.toISOString()}::timestamptz ELSE ${rateLimits.resetAt} END`,
         },
       })
       .returning({
