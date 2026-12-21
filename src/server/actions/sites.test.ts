@@ -306,4 +306,99 @@ describe("sites server actions", () => {
     });
     expect("snapshot" in (result.data?.snapshot ?? {})).toBe(false);
   });
+
+  it("applies origin-derived defaults when fields are empty in createSiteAction and updateSiteAction", async () => {
+    let insertedValues: Record<string, unknown> | undefined;
+    let updatedValues: Record<string, unknown> | undefined;
+
+    mockGetDb.mockReturnValue({
+      insert: () => ({
+        values: (vals: Record<string, unknown>) => {
+          insertedValues = vals;
+          return {
+            returning: async () => [
+              makeSiteRow({
+                id: vals.id,
+                baseUrl: vals.baseUrl,
+                allowedOrigins: vals.allowedOrigins,
+                healthUrl: vals.healthUrl,
+                snapshotUrl: vals.snapshotUrl,
+                capabilities: vals.capabilities,
+              }),
+            ],
+          };
+        },
+      }),
+      select: () => ({
+        from: () => ({
+          where: () => ({
+            limit: async () => [
+              { id: "site_0123456789abcdef01234567", snapshotSecretEnc: null },
+            ],
+          }),
+        }),
+      }),
+      update: () => ({
+        set: (vals: Record<string, unknown>) => {
+          updatedValues = vals;
+          return {
+            where: () => ({
+              returning: async () => [
+                makeSiteRow({
+                  baseUrl: vals.baseUrl,
+                  allowedOrigins: vals.allowedOrigins,
+                  healthUrl: vals.healthUrl,
+                  snapshotUrl: vals.snapshotUrl,
+                  capabilities: vals.capabilities,
+                }),
+              ],
+            }),
+          };
+        },
+      }),
+    });
+
+    const createRes = await createSiteAction(
+      basePayload({
+        baseUrl: "https://novo.example.com/app/",
+        allowedOrigins: [],
+        healthUrl: "",
+        snapshotUrl: "",
+      }),
+    );
+
+    expect(createRes.ok).toBe(true);
+    expect(insertedValues?.allowedOrigins).toEqual(["https://novo.example.com"]);
+    expect(insertedValues?.healthUrl).toBe(
+      "https://novo.example.com/api/health",
+    );
+    expect(insertedValues?.snapshotUrl).toBe(
+      "https://novo.example.com/api/pulse/snapshot",
+    );
+
+    const updateRes = await updateSiteAction(
+      "site_0123456789abcdef01234567",
+      basePayload({
+        baseUrl: "https://editado.example.com/painel/",
+        allowedOrigins: [],
+        healthUrl: "",
+        snapshotUrl: "",
+        capabilities: {
+          access: true,
+          health: true,
+          users: false,
+          productMetrics: false,
+        },
+      }),
+    );
+
+    expect(updateRes.ok).toBe(true);
+    expect(updatedValues?.allowedOrigins).toEqual([
+      "https://editado.example.com",
+    ]);
+    expect(updatedValues?.healthUrl).toBe(
+      "https://editado.example.com/api/health",
+    );
+    expect(updatedValues?.snapshotUrl).toBeNull();
+  });
 });
