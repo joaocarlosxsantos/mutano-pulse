@@ -2,11 +2,12 @@ import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import postgres from "postgres";
 
-const databaseUrl = process.env.DATABASE_URL?.trim();
+const databaseUrl =
+  process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim();
 const initialPassword = process.env.ADMIN_INITIAL_PASSWORD;
 
 if (!databaseUrl) {
-  console.error("Error: DATABASE_URL is required.");
+  console.error("Error: DATABASE_URL or POSTGRES_URL is required.");
   process.exit(1);
 }
 
