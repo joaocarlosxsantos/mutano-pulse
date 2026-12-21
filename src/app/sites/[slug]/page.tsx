@@ -1,5 +1,6 @@
 import { AlertTriangle, ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
+import { AutoSnapshotRefresh } from "@/components/pulse/auto-snapshot-refresh";
 import { SITE_STATUS_META } from "@/components/pulse/color-tokens";
 import { PulseHeader } from "@/components/pulse/pulse-header";
 import {
@@ -8,6 +9,8 @@ import {
   SiteDailyAccessChart,
   SiteLatencyChart,
   UserGrowthTimeline,
+  UsersAndActivityChart,
+  UserSegmentsChart,
 } from "@/components/pulse/site-charts";
 import { UsersTable } from "@/components/pulse/users-table";
 import { Card, CardHeader, Section } from "@/components/ui/card";
@@ -70,6 +73,26 @@ function formatKpiValue(
   }
 }
 
+function StatTile({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+}) {
+  return (
+    <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
+      <dt className="truncate text-xs text-[var(--text-muted)]">{label}</dt>
+      <dd className="tnum mt-1 text-lg font-semibold">{value}</dd>
+      {hint ? (
+        <p className="mt-1 truncate text-xs text-[var(--text-muted)]">{hint}</p>
+      ) : null}
+    </div>
+  );
+}
+
 export default async function SiteDashboardPage({
   params,
   searchParams,
@@ -95,6 +118,71 @@ export default async function SiteDashboardPage({
   const needsSnapshot =
     site.capabilities.users || site.capabilities.productMetrics;
   const maxRouteViews = access.topRoutes[0]?.views ?? 1;
+
+  const payload = snapshot.payload;
+  const usersData = site.capabilities.users ? payload?.users : undefined;
+  const userList = site.capabilities.users ? payload?.userList : undefined;
+  const productData = site.capabilities.productMetrics ? payload : undefined;
+  const productSeries = productData?.series ?? [];
+  const breakdowns = productData?.breakdowns ?? [];
+  const adoption = productData?.adoption ?? [];
+  // Primeira série alimenta o gráfico combinado de atividade; o resto vai ao grid.
+  const activitySeries = usersData && productSeries[0] ? productSeries[0] : null;
+  const restSeries = activitySeries ? productSeries.slice(1) : productSeries;
+
+  const kpiTiles: Array<{ key: string; label: string; value: string; hint?: string }> = [];
+  if (usersData) {
+    kpiTiles.push(
+      {
+        key: "users-total",
+        label: "Usuários totais",
+        value: usersData.total.toLocaleString("pt-BR"),
+      },
+      {
+        key: "users-7d",
+        label: "Novos 7 dias",
+        value: `+${usersData.last7d.toLocaleString("pt-BR")}`,
+      },
+      {
+        key: "users-30d",
+        label: "Novos 30 dias",
+        value: `+${usersData.last30d.toLocaleString("pt-BR")}`,
+      },
+      {
+        key: "users-onboarded",
+        label: "Onboarded",
+        value:
+          usersData.onboardedPct !== undefined
+            ? `${usersData.onboardedPct}%`
+            : "—",
+      },
+      {
+        key: "users-active",
+        label: "Ativos 7d / 30d",
+        value: `${usersData.active7d ?? "—"} / ${usersData.active30d ?? "—"}`,
+      },
+    );
+  }
+  kpiTiles.push(
+    {
+      key: "access-today",
+      label: "Acessos hoje",
+      value: access.today.toLocaleString("pt-BR"),
+    },
+    {
+      key: "access-7d",
+      label: "Acessos 7 dias",
+      value: access.last7d.toLocaleString("pt-BR"),
+    },
+  );
+  for (const kpi of productData?.kpis ?? []) {
+    kpiTiles.push({
+      key: `kpi-${kpi.key}`,
+      label: kpi.label,
+      value: formatKpiValue(kpi.value, kpi.format),
+      hint: kpi.hint ?? undefined,
+    });
+  }
 
   return (
     <div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
@@ -129,6 +217,11 @@ export default async function SiteDashboardPage({
                   {health.currentLatencyMs !== null ? (
                     <span className="tnum rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-0.5 font-mono text-xs text-[var(--text-muted)]">
                       {health.currentLatencyMs} ms
+                    </span>
+                  ) : null}
+                  {needsSnapshot ? (
+                    <span className="rounded-md border border-[var(--border)] px-2 py-0.5 text-xs text-[var(--text-muted)]">
+                      {payload ? "Snapshot de produto" : "Sem snapshot"}
                     </span>
                   ) : null}
                 </div>
@@ -176,152 +269,13 @@ export default async function SiteDashboardPage({
           </Card>
         </Section>
 
-        <Section>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="min-w-0 lg:col-span-5">
-              <Card className="h-full">
-                <CardHeader
-                  title="Saúde e uptime"
-                  description={
-                    site.healthUrl
-                      ? "Monitoramento HTTP periódico"
-                      : "Health check não configurado para este site"
-                  }
-                />
+        {needsSnapshot && (!payload || snapshot.isStale) ? (
+          <Section>
+            <AutoSnapshotRefresh slug={site.slug} />
+          </Section>
+        ) : null}
 
-                <dl className="mb-4 grid grid-cols-3 gap-3">
-                  <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                    <dt className="text-xs text-[var(--text-muted)]">24h</dt>
-                    <dd className="tnum mt-1 text-lg font-semibold">
-                      {health.uptime24h !== null ? `${health.uptime24h}%` : "—"}
-                    </dd>
-                  </div>
-                  <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                    <dt className="text-xs text-[var(--text-muted)]">7 dias</dt>
-                    <dd className="tnum mt-1 text-lg font-semibold">
-                      {health.uptime7d !== null ? `${health.uptime7d}%` : "—"}
-                    </dd>
-                  </div>
-                  <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                    <dt className="text-xs text-[var(--text-muted)]">30 dias</dt>
-                    <dd className="tnum mt-1 text-lg font-semibold">
-                      {health.uptime30d !== null ? `${health.uptime30d}%` : "—"}
-                    </dd>
-                  </div>
-                </dl>
-
-                <SiteLatencyChart pings={health.recentPings} />
-
-                {health.recentIncidents.length > 0 ? (
-                  <div className="mt-4 space-y-2 border-t border-[var(--border)] pt-3">
-                    <h3 className="text-xs font-medium text-[var(--text-muted)]">
-                      Últimos incidentes
-                    </h3>
-                    <ul className="space-y-1.5 text-xs">
-                      {health.recentIncidents.slice(0, 5).map((inc) => (
-                        <li
-                          key={inc.id}
-                          className="flex items-center justify-between gap-2 text-[var(--text-out)]"
-                        >
-                          <span className="truncate font-mono">
-                            {inc.errorCode ?? "bad_status"}
-                            {inc.statusCode ? ` (HTTP ${inc.statusCode})` : ""}
-                          </span>
-                          <span className="tnum shrink-0 font-mono text-[var(--text-muted)]">
-                            {formatDateTimePtBr(inc.checkedAt)}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-              </Card>
-            </div>
-
-            <div className="min-w-0 lg:col-span-7">
-              <Card className="h-full">
-                <CardHeader
-                  title="Acessos no período"
-                  description="Telemetria de pageviews sem PII"
-                />
-
-                <dl className="mb-4 grid grid-cols-3 gap-3">
-                  <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                    <dt className="text-xs text-[var(--text-muted)]">Hoje</dt>
-                    <dd className="tnum mt-1 text-lg font-semibold">
-                      {access.today.toLocaleString("pt-BR")}
-                    </dd>
-                  </div>
-                  <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                    <dt className="text-xs text-[var(--text-muted)]">7 dias</dt>
-                    <dd className="tnum mt-1 text-lg font-semibold">
-                      {access.last7d.toLocaleString("pt-BR")}
-                    </dd>
-                  </div>
-                  <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                    <dt className="text-xs text-[var(--text-muted)]">Período</dt>
-                    <dd className="tnum mt-1 text-lg font-semibold">
-                      {access.periodTotal.toLocaleString("pt-BR")}
-                    </dd>
-                  </div>
-                </dl>
-
-                <SiteDailyAccessChart dailyViews={access.dailyViews} />
-              </Card>
-            </div>
-          </div>
-        </Section>
-
-        <Section>
-          <Card>
-            <CardHeader
-              title="Top 10 rotas"
-              description="Rotas mais acessadas no período selecionado"
-            />
-            {access.topRoutes.length === 0 ? (
-              <p className="text-sm text-[var(--text-muted)]">
-                Nenhuma rota registrada no período.
-              </p>
-            ) : (
-              <ol className="divide-y divide-[var(--border)]">
-                {access.topRoutes.map((item, idx) => {
-                  const barPct = Math.max(
-                    4,
-                    Math.round((item.views / maxRouteViews) * 100),
-                  );
-                  return (
-                    <li
-                      key={item.route}
-                      className="space-y-1.5 py-2.5 text-sm first:pt-0 last:pb-0"
-                    >
-                      <div className="flex min-w-0 items-center justify-between gap-3">
-                        <div className="flex min-w-0 items-center gap-3">
-                          <span className="tnum w-5 shrink-0 font-mono text-xs text-[var(--text-muted)]">
-                            {idx + 1}.
-                          </span>
-                          <span className="truncate font-mono text-xs text-[var(--text)]">
-                            {item.route}
-                          </span>
-                        </div>
-                        <span className="tnum shrink-0 font-mono text-xs font-semibold">
-                          {item.views.toLocaleString("pt-BR")}
-                        </span>
-                      </div>
-                      <div className="ml-8 h-1 overflow-hidden rounded-full bg-[var(--surface-2)]">
-                        <div
-                          className="h-full rounded-full bg-[var(--acento)]"
-                          style={{ width: `${barPct}%` }}
-                        />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-          </Card>
-        </Section>
-
-        {needsSnapshot && (!snapshot.payload || snapshot.lastError) ? (
+        {needsSnapshot && (!payload || snapshot.lastError) ? (
           <Section>
             <div
               role="status"
@@ -334,7 +288,7 @@ export default async function SiteDashboardPage({
               />
               <div className="min-w-0 space-y-1">
                 <p className="font-medium text-[var(--text)]">
-                  {!snapshot.payload
+                  {!payload
                     ? "Snapshot de produto ainda não disponível"
                     : "Última atualização do snapshot falhou"}
                 </p>
@@ -348,153 +302,226 @@ export default async function SiteDashboardPage({
           </Section>
         ) : null}
 
-        {site.capabilities.users && snapshot.payload?.users ? (
-          <Section className="space-y-6">
+        <Section>
+          <Card>
+            <CardHeader
+              title="Indicadores"
+              description="Usuários, acessos e KPIs do produto"
+            />
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+              {kpiTiles.map((tile) => (
+                <StatTile
+                  key={tile.key}
+                  label={tile.label}
+                  value={tile.value}
+                  hint={tile.hint}
+                />
+              ))}
+            </dl>
+          </Card>
+        </Section>
+
+        {usersData ? (
+          <Section>
+            <UserGrowthTimeline timeline={usersData.growthTimeline} />
+          </Section>
+        ) : null}
+
+        <Section>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card>
               <CardHeader
-                title="Resumo de usuários"
-                description="Métricas consolidadas do último snapshot"
+                title="Acessos diários"
+                description={`Pageviews por dia · ${access.periodTotal.toLocaleString("pt-BR")} no período`}
               />
-              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                  <dt className="text-xs text-[var(--text-muted)]">Total</dt>
-                  <dd className="tnum mt-1 text-xl font-semibold">
-                    {snapshot.payload.users.total.toLocaleString("pt-BR")}
-                  </dd>
-                </div>
-                <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                  <dt className="text-xs text-[var(--text-muted)]">Hoje</dt>
-                  <dd className="tnum mt-1 text-xl font-semibold">
-                    +{snapshot.payload.users.today.toLocaleString("pt-BR")}
-                  </dd>
-                </div>
-                <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                  <dt className="text-xs text-[var(--text-muted)]">7 dias</dt>
-                  <dd className="tnum mt-1 text-xl font-semibold">
-                    +{snapshot.payload.users.last7d.toLocaleString("pt-BR")}
-                  </dd>
-                </div>
-                <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                  <dt className="text-xs text-[var(--text-muted)]">30 dias</dt>
-                  <dd className="tnum mt-1 text-xl font-semibold">
-                    +{snapshot.payload.users.last30d.toLocaleString("pt-BR")}
-                  </dd>
-                </div>
-                <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                  <dt className="text-xs text-[var(--text-muted)]">
-                    Onboarded
-                  </dt>
-                  <dd className="tnum mt-1 text-xl font-semibold">
-                    {snapshot.payload.users.onboardedPct !== undefined
-                      ? `${snapshot.payload.users.onboardedPct}%`
-                      : "—"}
-                  </dd>
-                </div>
-                <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                  <dt className="text-xs text-[var(--text-muted)]">
-                    Ativos 7d / 30d
-                  </dt>
-                  <dd className="tnum mt-1 text-base font-semibold">
-                    {snapshot.payload.users.active7d ?? "—"} /{" "}
-                    {snapshot.payload.users.active30d ?? "—"}
-                  </dd>
-                </div>
-              </dl>
+              <SiteDailyAccessChart dailyViews={access.dailyViews} />
             </Card>
 
-            <UserGrowthTimeline
-              timeline={snapshot.payload.users.growthTimeline}
-            />
-
-            {snapshot.payload.userList ? (
-              <UsersTable userList={snapshot.payload.userList} />
-            ) : null}
-          </Section>
-        ) : null}
-
-        {site.capabilities.productMetrics && snapshot.payload ? (
-          <Section className="space-y-6">
-            {snapshot.payload.kpis && snapshot.payload.kpis.length > 0 ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {snapshot.payload.kpis.map((kpi) => (
-                  <Card key={kpi.key}>
-                    <p className="text-xs font-medium text-[var(--text-muted)]">
-                      {kpi.label}
-                    </p>
-                    <p className="tnum mt-2 text-2xl font-semibold">
-                      {formatKpiValue(kpi.value, kpi.format)}
-                    </p>
-                    {kpi.hint ? (
-                      <p className="mt-1 text-xs text-[var(--text-muted)]">
-                        {kpi.hint}
-                      </p>
-                    ) : null}
-                  </Card>
-                ))}
-              </div>
+            {usersData ? (
+              <UsersAndActivityChart
+                dailyNew30d={usersData.dailyNew30d}
+                activitySeries={activitySeries}
+              />
             ) : null}
 
-            {snapshot.payload.series && snapshot.payload.series.length > 0 ? (
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                {snapshot.payload.series.map((ser) => (
-                  <ProductSeriesChart key={ser.key} series={ser} />
-                ))}
-              </div>
+            {usersData?.segments && usersData.segments.length > 0 ? (
+              <UserSegmentsChart segments={usersData.segments} />
             ) : null}
 
-            {snapshot.payload.breakdowns &&
-            snapshot.payload.breakdowns.length > 0 ? (
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                {snapshot.payload.breakdowns.map((bd) => (
-                  <ProductBreakdownChart key={bd.key} breakdown={bd} />
-                ))}
-              </div>
-            ) : null}
+            {restSeries.map((ser) => (
+              <ProductSeriesChart key={ser.key} series={ser} />
+            ))}
 
-            {snapshot.payload.adoption &&
-            snapshot.payload.adoption.length > 0 ? (
-              <Card>
-                <CardHeader
-                  title="Adoção de recursos"
-                  description="Indicadores de uso e alertas de módulos"
-                />
-                <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                  {snapshot.payload.adoption.map((item) => (
-                    <div
-                      key={item.key}
-                      className={cn(
-                        "min-w-0 rounded-lg border p-3.5",
-                        item.tone === "danger"
-                          ? "border-[var(--text-out)]/50 bg-[var(--surface-2)]"
-                          : item.tone === "warn"
-                            ? "border-[var(--text-warn)]/50 bg-[var(--surface-2)]"
-                            : "border-[var(--border)] bg-[var(--surface-2)]",
-                      )}
-                    >
-                      <dt className="truncate text-xs text-[var(--text-muted)]">
-                        {item.label}
-                      </dt>
-                      <dd
+            {breakdowns.map((bd) => (
+              <ProductBreakdownChart key={bd.key} breakdown={bd} />
+            ))}
+          </div>
+        </Section>
+
+        <Section>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {adoption.length > 0 ? (
+              <div className="min-w-0 lg:col-span-2">
+                <Card className="h-full">
+                  <CardHeader
+                    title="Adoção de recursos"
+                    description="Indicadores de uso e alertas de módulos"
+                  />
+                  <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {adoption.map((item) => (
+                      <div
+                        key={item.key}
                         className={cn(
-                          "tnum mt-1 text-xl font-semibold",
+                          "min-w-0 rounded-lg border p-3.5",
                           item.tone === "danger"
-                            ? "text-[var(--text-out)]"
+                            ? "border-[var(--text-out)]/50 bg-[var(--surface-2)]"
                             : item.tone === "warn"
-                              ? "text-[var(--text-warn)]"
-                              : item.tone === "ok"
-                                ? "text-[var(--text-in)]"
-                                : "text-[var(--text)]",
+                              ? "border-[var(--text-warn)]/50 bg-[var(--surface-2)]"
+                              : "border-[var(--border)] bg-[var(--surface-2)]",
                         )}
                       >
-                        {item.value.toLocaleString("pt-BR")}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </Card>
+                        <dt className="truncate text-xs text-[var(--text-muted)]">
+                          {item.label}
+                        </dt>
+                        <dd
+                          className={cn(
+                            "tnum mt-1 text-xl font-semibold",
+                            item.tone === "danger"
+                              ? "text-[var(--text-out)]"
+                              : item.tone === "warn"
+                                ? "text-[var(--text-warn)]"
+                                : item.tone === "ok"
+                                  ? "text-[var(--text-in)]"
+                                  : "text-[var(--text)]",
+                          )}
+                        >
+                          {item.value.toLocaleString("pt-BR")}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </Card>
+              </div>
             ) : null}
+
+            <div className="min-w-0 lg:col-span-1">
+              <Card className="h-full">
+                <CardHeader
+                  title="Top 10 páginas"
+                  description="Rotas mais acessadas no período"
+                />
+                {access.topRoutes.length === 0 ? (
+                  <p className="text-sm text-[var(--text-muted)]">
+                    Nenhuma rota registrada no período.
+                  </p>
+                ) : (
+                  <ol className="divide-y divide-[var(--border)]">
+                    {access.topRoutes.map((item, idx) => {
+                      const barPct = Math.max(
+                        4,
+                        Math.round((item.views / maxRouteViews) * 100),
+                      );
+                      return (
+                        <li
+                          key={item.route}
+                          className="space-y-1.5 py-2.5 text-sm first:pt-0 last:pb-0"
+                        >
+                          <div className="flex min-w-0 items-center justify-between gap-3">
+                            <div className="flex min-w-0 items-center gap-3">
+                              <span className="tnum w-5 shrink-0 font-mono text-xs text-[var(--text-muted)]">
+                                {idx + 1}.
+                              </span>
+                              <span className="truncate font-mono text-xs text-[var(--text)]">
+                                {item.route}
+                              </span>
+                            </div>
+                            <span className="tnum shrink-0 font-mono text-xs font-semibold">
+                              {item.views.toLocaleString("pt-BR")}
+                            </span>
+                          </div>
+                          <div className="ml-8 h-1 overflow-hidden rounded-full bg-[var(--surface-2)]">
+                            <div
+                              className="h-full rounded-full bg-[var(--acento)]"
+                              style={{ width: `${barPct}%` }}
+                            />
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+              </Card>
+            </div>
+          </div>
+        </Section>
+
+        {userList ? (
+          <Section>
+            <UsersTable userList={userList} />
           </Section>
         ) : null}
+
+        <Section>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card className="h-full">
+              <CardHeader
+                title="Saúde e uptime"
+                description={
+                  site.healthUrl
+                    ? "Monitoramento HTTP periódico"
+                    : "Health check não configurado para este site"
+                }
+              />
+
+              <dl className="mb-4 grid grid-cols-3 gap-3">
+                <StatTile
+                  label="24h"
+                  value={health.uptime24h !== null ? `${health.uptime24h}%` : "—"}
+                />
+                <StatTile
+                  label="7 dias"
+                  value={health.uptime7d !== null ? `${health.uptime7d}%` : "—"}
+                />
+                <StatTile
+                  label="30 dias"
+                  value={health.uptime30d !== null ? `${health.uptime30d}%` : "—"}
+                />
+              </dl>
+
+              {health.recentIncidents.length > 0 ? (
+                <div className="space-y-2 border-t border-[var(--border)] pt-3">
+                  <h3 className="text-xs font-medium text-[var(--text-muted)]">
+                    Últimos incidentes HTTP
+                  </h3>
+                  <ul className="space-y-1.5 text-xs">
+                    {health.recentIncidents.slice(0, 5).map((inc) => (
+                      <li
+                        key={inc.id}
+                        className="flex items-center justify-between gap-2 text-[var(--text-out)]"
+                      >
+                        <span className="truncate font-mono">
+                          {inc.errorCode ?? "bad_status"}
+                          {inc.statusCode ? ` (HTTP ${inc.statusCode})` : ""}
+                        </span>
+                        <span className="tnum shrink-0 font-mono text-[var(--text-muted)]">
+                          {formatDateTimePtBr(inc.checkedAt)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </Card>
+
+            <Card className="h-full">
+              <CardHeader
+                title="Latência"
+                description="Últimos pings HTTP do health check"
+              />
+              <SiteLatencyChart pings={health.recentPings} />
+            </Card>
+          </div>
+        </Section>
       </main>
     </div>
   );

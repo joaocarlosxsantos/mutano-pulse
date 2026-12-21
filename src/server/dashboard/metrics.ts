@@ -61,6 +61,24 @@ export interface HeaderSiteItem {
   status: SiteHealthStatus;
 }
 
+export type ProductKpiFormat = "number" | "percent" | "ms" | "bytes";
+export type AdoptionTone = "default" | "ok" | "warn" | "danger";
+
+export interface ProductKpi {
+  key: string;
+  label: string;
+  value: number;
+  format: ProductKpiFormat;
+  hint: string | null;
+}
+
+export interface AdoptionItem {
+  key: string;
+  label: string;
+  value: number;
+  tone: AdoptionTone;
+}
+
 export interface OverviewSiteSummary {
   id: string;
   slug: string;
@@ -75,6 +93,11 @@ export interface OverviewSiteSummary {
   viewsInPeriod: number;
   usersTotal: number | null;
   usersActive30d: number | null;
+  usersNew7d: number | null;
+  usersOnboardedPct: number | null;
+  productKpis: ProductKpi[];
+  adoptionAlerts: AdoptionItem[];
+  adoptionHighlights: AdoptionItem[];
   snapshotFetchedAt: string | null;
   snapshotLastError: string | null;
 }
@@ -392,6 +415,62 @@ function parseSnapshotPayload(raw: unknown): PulseProductSnapshotV1 | null {
   return parsed.success ? parsed.data : null;
 }
 
+const PRODUCT_KPI_LIMIT = 3;
+const ADOPTION_HIGHLIGHT_LIMIT = 4;
+const ADOPTION_TONE_RANK: Record<AdoptionTone, number> = {
+  danger: 0,
+  warn: 1,
+  ok: 2,
+  default: 3,
+};
+
+export function extractProductKpis(
+  payload: PulseProductSnapshotV1 | null,
+): ProductKpi[] {
+  return (payload?.kpis ?? []).slice(0, PRODUCT_KPI_LIMIT).map((kpi) => ({
+    key: kpi.key,
+    label: kpi.label,
+    value: kpi.value,
+    format: kpi.format ?? "number",
+    hint: kpi.hint ?? null,
+  }));
+}
+
+export function extractAdoptionAlerts(
+  payload: PulseProductSnapshotV1 | null,
+): AdoptionItem[] {
+  return (payload?.adoption ?? [])
+    .filter((item) => item.tone === "danger" || item.tone === "warn")
+    .map(toAdoptionItem);
+}
+
+export function extractAdoptionHighlights(
+  payload: PulseProductSnapshotV1 | null,
+): AdoptionItem[] {
+  return [...(payload?.adoption ?? [])]
+    .sort(
+      (a, b) =>
+        ADOPTION_TONE_RANK[a.tone ?? "default"] -
+        ADOPTION_TONE_RANK[b.tone ?? "default"],
+    )
+    .slice(0, ADOPTION_HIGHLIGHT_LIMIT)
+    .map(toAdoptionItem);
+}
+
+function toAdoptionItem(item: {
+  key: string;
+  label: string;
+  value: number;
+  tone?: AdoptionTone;
+}): AdoptionItem {
+  return {
+    key: item.key,
+    label: item.label,
+    value: item.value,
+    tone: item.tone ?? "default",
+  };
+}
+
 function sanitizeErrorCode(raw: string | null | undefined): string | null {
   if (!raw) return null;
   return raw.slice(0, 64);
@@ -613,6 +692,14 @@ export async function getOverviewDashboardMetrics(
         s.capabilities?.users && parsedPayload?.users
           ? (parsedPayload.users.active30d ?? null)
           : null;
+      const siteUsersNew7d =
+        s.capabilities?.users && parsedPayload?.users
+          ? parsedPayload.users.last7d
+          : null;
+      const siteUsersOnboardedPct =
+        s.capabilities?.users && parsedPayload?.users
+          ? (parsedPayload.users.onboardedPct ?? null)
+          : null;
 
       if (s.capabilities?.users && parsedPayload?.users) {
         usersSiteCount++;
@@ -672,6 +759,11 @@ export async function getOverviewDashboardMetrics(
         viewsInPeriod: siteViews,
         usersTotal: siteUsersTotal,
         usersActive30d: siteUsersActive30d,
+        usersNew7d: siteUsersNew7d,
+        usersOnboardedPct: siteUsersOnboardedPct,
+        productKpis: extractProductKpis(parsedPayload),
+        adoptionAlerts: extractAdoptionAlerts(parsedPayload),
+        adoptionHighlights: extractAdoptionHighlights(parsedPayload),
         snapshotFetchedAt: snapRow?.fetchedAt
           ? snapRow.fetchedAt.toISOString()
           : null,
