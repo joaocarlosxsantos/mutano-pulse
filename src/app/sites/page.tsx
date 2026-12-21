@@ -1,6 +1,7 @@
-import { ArrowLeft, KeyRound, LogOut, ShieldCheck } from "lucide-react";
+import { ArrowLeft, KeyRound, LogOut } from "lucide-react";
 import { headers } from "next/headers";
 import Link from "next/link";
+import { BrandMark } from "@/components/pulse/brand-mark";
 import { SitesManager } from "@/components/sites/sites-manager";
 import { SubmitButton } from "@/components/ui/button";
 import { Section } from "@/components/ui/card";
@@ -51,52 +52,58 @@ export default async function SitesPage() {
 
   return (
     <div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
-      <header className="border-b border-[var(--border)] bg-[var(--surface)]">
+      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-xs">
         <div className="mx-auto flex min-w-0 max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--acento)]">
-              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-            </div>
+            <Link
+              href="/"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--acento)] transition-colors duration-150 hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--acento)]"
+              aria-label="Voltar para visão geral do Mutano Pulse"
+            >
+              <BrandMark className="h-5 w-5" />
+            </Link>
             <div className="min-w-0">
-              <h1 className="truncate text-base font-semibold tracking-tight sm:text-lg">
-                Mutano Pulse · Gestão de sites
-              </h1>
-              <p className="truncate text-xs text-[var(--text-muted)]">
-                Sessão ativa:{" "}
-                <span className="font-mono text-[var(--text)]">
+              <div className="flex items-baseline gap-2.5">
+                <h1 className="truncate text-base font-semibold tracking-tight text-[var(--text)]">
+                  Gestão de sites
+                </h1>
+                <span className="hidden truncate font-mono text-xs text-[var(--text-muted)] sm:inline">
                   {session.username}
                 </span>
+              </div>
+              <p className="truncate text-xs text-[var(--text-muted)]">
+                Mutano Pulse
               </p>
             </div>
           </div>
 
           <nav
             aria-label="Navegação principal"
-            className="flex flex-wrap items-center gap-2"
+            className="flex flex-wrap items-center gap-1.5"
           >
             <Link
               href="/"
-              className="inline-flex min-h-11 md:min-h-9 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-3)]"
+              className="inline-flex min-h-11 md:min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--acento)]"
             >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Voltar ao painel</span>
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              <span>Painel</span>
             </Link>
 
             <Link
               href="/trocar-senha"
-              className="inline-flex min-h-11 md:min-h-9 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-3)]"
+              className="inline-flex min-h-11 md:min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--acento)]"
             >
-              <KeyRound className="h-4 w-4" aria-hidden="true" />
-              <span>Trocar senha</span>
+              <KeyRound className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              <span>Senha</span>
             </Link>
 
             <form action={adminLogoutAction}>
               <SubmitButton
                 variant="outline"
                 size="sm"
-                pendingLabel="Saindo..."
+                pendingLabel="Saindo"
               >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <LogOut className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 <span>Sair</span>
               </SubmitButton>
             </form>

@@ -32,7 +32,7 @@ export function ChangePasswordForm() {
       <Field
         label="Nova senha"
         htmlFor="newPassword"
-        hint="Mínimo de 8 caracteres."
+        hint="Mínimo de 8 caracteres"
       >
         <Input
           id="newPassword"
@@ -60,7 +60,7 @@ export function ChangePasswordForm() {
       {state.error ? (
         <div
           role="alert"
-          className="rounded-lg border border-[var(--text-out)]/30 bg-[var(--text-out)]/10 px-3 py-2 text-sm text-[var(--text-out)]"
+          className="rounded-lg border border-[var(--text-out)]/40 bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text-out)]"
         >
           {state.error}
         </div>
@@ -69,7 +69,7 @@ export function ChangePasswordForm() {
       <SubmitButton
         variant="primary"
         className="w-full"
-        pendingLabel="Salvando..."
+        pendingLabel="Salvando"
       >
         Atualizar senha
       </SubmitButton>
