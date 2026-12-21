@@ -1,3 +1,4 @@
+import http from "node:http";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   assertSafeExternalUrl,
@@ -225,6 +226,35 @@ describe("ssrf protection", () => {
       const response = new Response('{"ok":true}', { status: 200 });
       const text = await readBoundedText(response, 1024);
       expect(text).toBe('{"ok":true}');
+    });
+
+    it("pins validated IP on real node:http connection without second DNS lookup", async () => {
+      const server = http.createServer((_req, res) => {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end('{"pinned":true}');
+      });
+
+      await new Promise<void>((resolve) => {
+        server.listen(0, "127.0.0.1", () => resolve());
+      });
+
+      try {
+        const addr = server.address();
+        if (!addr || typeof addr === "string") {
+          throw new Error("Expected numeric server port");
+        }
+
+        const res = await safeFetch(`http://127.0.0.1:${addr.port}/health`, {
+          allowHttpLocalhost: true,
+          timeoutMs: 2_000,
+        });
+
+        expect(res.status).toBe(200);
+        const text = await readBoundedText(res, 1024);
+        expect(text).toBe('{"pinned":true}');
+      } finally {
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+      }
     });
   });
 });

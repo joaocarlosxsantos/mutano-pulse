@@ -13,6 +13,9 @@ const UUID_SEGMENT_RE =
 const NUMERIC_ID_RE = /^\d{2,}$/;
 const CUID_OR_HASH_RE = /^(?=.*\d)[a-z0-9]{16,}$/i;
 
+const CONTROL_CHARS_RE = /[\x00-\x1f\x7f]/;
+const ENCODED_TRAVERSAL_RE = /%(?:2e|2f|5c)/i;
+
 function stripQueryAndHash(rawPath: string): string {
   const hashIndex = rawPath.indexOf("#");
   const withoutHash = hashIndex === -1 ? rawPath : rawPath.slice(0, hashIndex);
@@ -21,6 +24,10 @@ function stripQueryAndHash(rawPath: string): string {
 }
 
 function cleanPathSyntax(rawPath: string): string | null {
+  if (CONTROL_CHARS_RE.test(rawPath)) {
+    return null;
+  }
+
   const trimmed = rawPath.trim();
   if (!trimmed.startsWith("/")) {
     return null;
@@ -31,7 +38,16 @@ function cleanPathSyntax(rawPath: string): string | null {
     return null;
   }
 
+  if (stripped.includes("\\") || ENCODED_TRAVERSAL_RE.test(stripped)) {
+    return null;
+  }
+
   const collapsed = stripped.replace(/\/{2,}/g, "/");
+  const segments = collapsed.split("/").filter(Boolean);
+  if (segments.some((seg) => seg === "." || seg === "..")) {
+    return null;
+  }
+
   if (collapsed.length > 1 && collapsed.endsWith("/")) {
     return collapsed.slice(0, -1);
   }

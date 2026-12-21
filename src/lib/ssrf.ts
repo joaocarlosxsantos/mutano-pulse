@@ -1,4 +1,6 @@
 import { lookup as dnsLookup } from "node:dns/promises";
+import http from "node:http";
+import https from "node:https";
 import net from "node:net";
 
 export type SafeFetchErrorCode =
@@ -247,11 +249,172 @@ export async function assertSafeExternalUrl(
   return { url, addresses };
 }
 
+function headersToRecord(headersInit?: HeadersInit): Record<string, string> {
+  if (!headersInit) return {};
+  const record: Record<string, string> = {};
+  const headers = new Headers(headersInit);
+  headers.forEach((value, key) => {
+    record[key] = value;
+  });
+  return record;
+}
+
+function incomingHeadersToWebHeaders(
+  incoming: http.IncomingHttpHeaders,
+): Headers {
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(incoming)) {
+    if (value === undefined) continue;
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        headers.append(key, item);
+      }
+    } else {
+      headers.set(key, value);
+    }
+  }
+  return headers;
+}
+
+async function pinnedNodeRequest(
+  url: URL,
+  pinned: LookupAddress,
+  options: {
+    method: string;
+    headers?: HeadersInit;
+    body?: BodyInit | null;
+    signal: AbortSignal;
+    timeoutSignal: AbortSignal;
+  },
+): Promise<Response> {
+  const isHttps = url.protocol === "https:";
+  const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  const family = pinned.family === 6 ? 6 : 4;
+
+  const pinnedLookup = (
+    _host: string,
+    lookupOpts: unknown,
+    callback: (...args: unknown[]) => void,
+  ) => {
+    if (
+      typeof lookupOpts === "object" &&
+      lookupOpts !== null &&
+      "all" in lookupOpts &&
+      (lookupOpts as { all?: boolean }).all
+    ) {
+      callback(null, [{ address: pinned.address, family }]);
+      return;
+    }
+    callback(null, pinned.address, family);
+  };
+
+  return new Promise<Response>((resolve, reject) => {
+    let settled = false;
+    const fail = (err: unknown) => {
+      if (settled) return;
+      settled = true;
+      if (err instanceof SafeFetchError) {
+        reject(err);
+        return;
+      }
+      if (
+        options.timeoutSignal.aborted ||
+        (err instanceof Error &&
+          (err.name === "TimeoutError" || err.name === "AbortError"))
+      ) {
+        reject(new SafeFetchError("timeout"));
+        return;
+      }
+      reject(new SafeFetchError("network_error"));
+    };
+
+    const reqOptions: https.RequestOptions = {
+      protocol: url.protocol,
+      hostname,
+      port: url.port ? Number(url.port) : isHttps ? 443 : 80,
+      path: `${url.pathname}${url.search}`,
+      method: options.method,
+      headers: headersToRecord(options.headers),
+      signal: options.signal,
+      lookup: pinnedLookup as unknown as http.RequestOptions["lookup"],
+      ...(isHttps && net.isIP(hostname) === 0 ? { servername: hostname } : {}),
+    };
+
+    const transport = isHttps ? https : http;
+    const req = transport.request(reqOptions, (res) => {
+      const statusCode = res.statusCode ?? 500;
+      if (statusCode >= 300 && statusCode < 400) {
+        res.destroy();
+        fail(new SafeFetchError("redirect_blocked"));
+        return;
+      }
+
+      if (settled) {
+        res.destroy();
+        return;
+      }
+      settled = true;
+
+      const webHeaders = incomingHeadersToWebHeaders(res.headers);
+      if (
+        statusCode === 204 ||
+        statusCode === 205 ||
+        statusCode === 304 ||
+        (statusCode >= 100 && statusCode < 200)
+      ) {
+        res.resume();
+        resolve(
+          new Response(null, {
+            status: statusCode,
+            statusText: res.statusMessage ?? "",
+            headers: webHeaders,
+          }),
+        );
+        return;
+      }
+
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          res.on("data", (chunk: Buffer) => {
+            controller.enqueue(new Uint8Array(chunk));
+          });
+          res.on("end", () => {
+            controller.close();
+          });
+          res.on("error", (err) => {
+            controller.error(err);
+          });
+        },
+        cancel() {
+          res.destroy();
+        },
+      });
+
+      resolve(
+        new Response(stream, {
+          status: statusCode,
+          statusText: res.statusMessage ?? "",
+          headers: webHeaders,
+        }),
+      );
+    });
+
+    req.on("error", fail);
+
+    if (options.body !== undefined && options.body !== null) {
+      if (typeof options.body === "string" || options.body instanceof Uint8Array) {
+        req.write(options.body);
+      }
+    }
+    req.end();
+  });
+}
+
 export async function safeFetch(
   rawUrl: string,
   options?: SafeFetchOptions,
 ): Promise<Response> {
-  const { url } = await assertSafeExternalUrl(rawUrl, options);
+  const { url, addresses } = await assertSafeExternalUrl(rawUrl, options);
 
   const timeoutMs = Math.min(
     Math.max(1, options?.timeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS),
@@ -263,34 +426,42 @@ export async function safeFetch(
     ? AbortSignal.any([options.signal, timeoutSignal])
     : timeoutSignal;
 
-  const fetchImpl = options?.fetchImpl ?? fetch;
-
-  let response: Response;
-  try {
-    response = await fetchImpl(url.toString(), {
-      method: options?.method ?? "GET",
-      headers: options?.headers,
-      body: options?.body,
-      redirect: "manual",
-      signal,
-    });
-  } catch (err) {
-    if (
-      timeoutSignal.aborted ||
-      (err instanceof Error &&
-        (err.name === "TimeoutError" || err.name === "AbortError"))
-    ) {
-      throw new SafeFetchError("timeout");
+  if (options?.fetchImpl) {
+    let response: Response;
+    try {
+      response = await options.fetchImpl(url.toString(), {
+        method: options.method ?? "GET",
+        headers: options.headers,
+        body: options.body,
+        redirect: "manual",
+        signal,
+      });
+    } catch (err) {
+      if (
+        timeoutSignal.aborted ||
+        (err instanceof Error &&
+          (err.name === "TimeoutError" || err.name === "AbortError"))
+      ) {
+        throw new SafeFetchError("timeout");
+      }
+      throw new SafeFetchError("network_error");
     }
-    throw new SafeFetchError("network_error");
+
+    if (response.status >= 300 && response.status < 400) {
+      await response.body?.cancel().catch(() => {});
+      throw new SafeFetchError("redirect_blocked");
+    }
+
+    return response;
   }
 
-  if (response.status >= 300 && response.status < 400) {
-    await response.body?.cancel().catch(() => {});
-    throw new SafeFetchError("redirect_blocked");
-  }
-
-  return response;
+  return pinnedNodeRequest(url, addresses[0], {
+    method: options?.method ?? "GET",
+    headers: options?.headers,
+    body: options?.body,
+    signal,
+    timeoutSignal,
+  });
 }
 
 export async function readBoundedText(

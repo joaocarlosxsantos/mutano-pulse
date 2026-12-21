@@ -22,6 +22,32 @@ describe("normalizeSiteRoute", () => {
     expect(normalizeSiteRoute("/logo.png", { mode: "auto" })).toBeNull();
   });
 
+  it("rejects path traversal, encoded slashes/dots, backslashes and control chars", () => {
+    const malicious = [
+      "/api/../painel",
+      "/./painel",
+      "/painel/..",
+      "/%2e%2e/admin",
+      "/%2E/painel",
+      "/painel%2f..%2fadmin",
+      "/painel%2Fadmin",
+      "/painel\\admin",
+      "/painel%5cadmin",
+      "/painel%5Cadmin",
+      "/painel\x00",
+      "/painel\n",
+      "/painel\x7f",
+    ];
+
+    for (const raw of malicious) {
+      expect(normalizeSiteRoute(raw, { mode: "auto" }), raw).toBeNull();
+      expect(
+        normalizeSiteRoute(raw, { mode: "allowlist", allowlist: ["/painel"] }),
+        raw,
+      ).toBeNull();
+    }
+  });
+
   it("replaces UUIDs, numeric IDs (>=2 digits) and cuids/hashes in auto mode", () => {
     expect(
       normalizeSiteRoute(

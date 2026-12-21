@@ -153,6 +153,46 @@ export async function OPTIONS(request: Request): Promise<NextResponse> {
   }
 }
 
+async function readBoundedRequestText(
+  request: Request,
+  maxBytes: number,
+): Promise<string | null> {
+  if (!request.body) {
+    const text = await request.text();
+    return Buffer.byteLength(text, "utf8") <= maxBytes ? text : null;
+  }
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const merged = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return new TextDecoder("utf-8").decode(merged);
+}
+
 export async function POST(request: Request): Promise<NextResponse> {
   const contentType = request.headers.get("content-type") ?? "";
   const mediaType = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
@@ -164,21 +204,19 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (contentLengthHeader) {
     const contentLength = Number(contentLengthHeader);
     if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+      await request.body?.cancel().catch(() => {});
       return noContent();
     }
   }
 
-  let rawBody: string;
+  let rawBody: string | null;
   try {
-    rawBody = await request.text();
+    rawBody = await readBoundedRequestText(request, MAX_BODY_BYTES);
   } catch {
     return noContent();
   }
 
-  if (
-    rawBody.length === 0 ||
-    Buffer.byteLength(rawBody, "utf8") > MAX_BODY_BYTES
-  ) {
+  if (!rawBody) {
     return noContent();
   }
 

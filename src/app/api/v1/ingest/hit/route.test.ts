@@ -166,4 +166,35 @@ describe("/api/v1/ingest/hit", () => {
     expect(res.status).toBe(204);
     expect(mockInsertValues).not.toHaveBeenCalled();
   });
+
+  it("cancels chunked stream and returns 204 when body exceeds 512 bytes without Content-Length", async () => {
+    let canceled = false;
+    let pulls = 0;
+    const chunk = new Uint8Array(300).fill(97);
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulls += 1;
+        if (pulls <= 3) {
+          controller.enqueue(chunk);
+        } else {
+          controller.close();
+        }
+      },
+      cancel() {
+        canceled = true;
+      },
+    });
+
+    const req = new Request("https://pulse.example.com/api/v1/ingest/hit", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: stream,
+      duplex: "half",
+    } as RequestInit);
+
+    const res = await POST(req);
+    expect(res.status).toBe(204);
+    expect(canceled).toBe(true);
+    expect(mockInsertValues).not.toHaveBeenCalled();
+  });
 });
