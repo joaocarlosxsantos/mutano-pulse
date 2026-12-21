@@ -158,15 +158,17 @@ export function PulseHeader({
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href={`/?periodo=${period}`}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--acento)] transition-colors duration-150 hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--acento)]"
+              className="group flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--acento)]"
               aria-label="Ir para visão geral do Mutano Pulse"
             >
-              <BrandMark className="h-5 w-5" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--acento)] transition-colors duration-150 group-hover:bg-[var(--surface-3)]">
+                <BrandMark className="h-5 w-5" />
+              </span>
+              <span className="truncate text-base font-semibold tracking-tight text-[var(--text)]">
+                Mutano Pulse
+              </span>
             </Link>
             <div className="flex min-w-0 items-baseline gap-2.5">
-              <h1 className="truncate text-base font-semibold tracking-tight text-[var(--text)]">
-                Mutano Pulse
-              </h1>
               <span className="hidden truncate font-mono text-xs text-[var(--text-muted)] sm:inline">
                 {username}
               </span>
