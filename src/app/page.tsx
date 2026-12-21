@@ -1,4 +1,4 @@
-import { Activity, KeyRound, LogOut, ShieldCheck } from "lucide-react";
+import { Activity, Globe, KeyRound, LogOut, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { SubmitButton } from "@/components/ui/button";
 import { Card, CardHeader, Section } from "@/components/ui/card";
@@ -35,6 +35,14 @@ export default async function HomePage() {
             aria-label="Ações da conta"
             className="flex flex-wrap items-center gap-2"
           >
+            <Link
+              href="/sites"
+              className="inline-flex min-h-11 md:min-h-9 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-3)]"
+            >
+              <Globe className="h-4 w-4" aria-hidden="true" />
+              <span>Gerenciar sites</span>
+            </Link>
+
             <Link
               href="/trocar-senha"
               className="inline-flex min-h-11 md:min-h-9 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-3)]"
