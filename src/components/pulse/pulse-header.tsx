@@ -6,7 +6,6 @@ import {
   LogOut,
   Moon,
   RefreshCw,
-  ShieldCheck,
   Sun,
 } from "lucide-react";
 import Link from "next/link";
@@ -16,6 +15,7 @@ import { Button, SubmitButton } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { adminLogoutAction } from "@/server/actions/admin-auth";
 import type { HeaderSiteItem, PeriodKey } from "@/server/dashboard/metrics";
+import { BrandMark } from "./brand-mark";
 import { SITE_STATUS_META } from "./color-tokens";
 import { useIsClient } from "./use-is-client";
 
@@ -165,28 +165,43 @@ export function PulseHeader({
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href={`/?periodo=${period}`}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--acento)] transition-colors hover:bg-[var(--surface-3)]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--acento)] transition-colors duration-150 hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--acento)]"
               aria-label="Ir para visão geral do Mutano Pulse"
             >
-              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+              <BrandMark className="h-5 w-5" />
             </Link>
-            <div className="min-w-0">
-              <h1 className="truncate text-base font-semibold tracking-tight sm:text-lg">
+            <div className="flex min-w-0 items-baseline gap-2.5">
+              <h1 className="truncate text-base font-semibold tracking-tight text-[var(--text)]">
                 Mutano Pulse
               </h1>
-              <p className="truncate text-xs text-[var(--text-muted)]">
-                Sessão:{" "}
-                <span className="font-mono text-[var(--text)]">{username}</span>
-              </p>
+              <span className="hidden truncate font-mono text-xs text-[var(--text-muted)] sm:inline">
+                {username}
+              </span>
             </div>
           </div>
 
           <nav
             aria-label="Ações da conta"
-            className="flex flex-wrap items-center gap-2"
+            className="flex flex-wrap items-center gap-1.5"
           >
+            <Link
+              href="/sites"
+              className="inline-flex min-h-11 md:min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--acento)]"
+            >
+              <Globe className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              <span>Sites</span>
+            </Link>
+
+            <Link
+              href="/trocar-senha"
+              className="inline-flex min-h-11 md:min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--acento)]"
+            >
+              <KeyRound className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              <span className="hidden sm:inline">Senha</span>
+            </Link>
+
             <Button
-              variant="outline"
+              variant="ghost"
               size="icon"
               onClick={toggleTheme}
               aria-label={
@@ -199,36 +214,19 @@ export function PulseHeader({
               }
             >
               {isClient && theme === "dark" ? (
-                <Sun className="h-4 w-4" aria-hidden="true" />
+                <Sun className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               ) : (
-                <Moon className="h-4 w-4" aria-hidden="true" />
+                <Moon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               )}
             </Button>
-
-            <Link
-              href="/sites"
-              className="inline-flex min-h-11 md:min-h-9 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-3)]"
-            >
-              <Globe className="h-4 w-4" aria-hidden="true" />
-              <span>Gerenciar sites</span>
-            </Link>
-
-            <Link
-              href="/trocar-senha"
-              className="inline-flex min-h-11 md:min-h-9 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-3)]"
-            >
-              <KeyRound className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Trocar senha</span>
-              <span className="sm:hidden">Senha</span>
-            </Link>
 
             <form action={adminLogoutAction}>
               <SubmitButton
                 variant="outline"
                 size="sm"
-                pendingLabel="Saindo..."
+                pendingLabel="Saindo"
               >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <LogOut className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 <span>Sair</span>
               </SubmitButton>
             </form>
@@ -238,7 +236,7 @@ export function PulseHeader({
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:max-w-xs">
             <span
-              className={cn("h-2.5 w-2.5 shrink-0 rounded-full", currentDotClass)}
+              className={cn("h-2 w-2 shrink-0 rounded-full", currentDotClass)}
               aria-hidden="true"
             />
             <label htmlFor="pulse-site-switcher" className="sr-only">
@@ -248,7 +246,7 @@ export function PulseHeader({
               id="pulse-site-switcher"
               value={currentSiteSlug ?? ""}
               onChange={(e) => handleSiteChange(e.target.value)}
-              className="min-h-11 md:min-h-9 w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 text-sm font-medium text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--acento)]"
+              className="min-h-11 md:min-h-9 w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 text-sm font-medium text-[var(--text)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--acento)]"
             >
               <option value="">Todos os sites (Visão geral)</option>
               {sites.map((site) => (
@@ -274,7 +272,7 @@ export function PulseHeader({
                     aria-pressed={active}
                     onClick={() => handlePeriodChange(opt.key)}
                     className={cn(
-                      "min-h-10 md:min-h-8 rounded-md px-3 text-xs font-medium transition-colors cursor-pointer",
+                      "min-h-10 md:min-h-8 rounded-md px-3 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--acento)]",
                       active
                         ? "bg-[var(--acento)] text-[var(--on-acento)]"
                         : "text-[var(--text-muted)] hover:text-[var(--text)]",
@@ -295,9 +293,10 @@ export function PulseHeader({
             >
               <RefreshCw
                 className={cn("h-4 w-4", isRefreshing && "animate-spin")}
+                strokeWidth={1.5}
                 aria-hidden="true"
               />
-              <span>{isRefreshing ? "Atualizando..." : "Atualizar"}</span>
+              <span>{isRefreshing ? "Atualizando" : "Atualizar"}</span>
             </Button>
           </div>
         </div>

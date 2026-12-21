@@ -122,7 +122,7 @@ export function UsersTable({ userList }: { userList: UserListData }) {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Buscar por nome ou e-mail..."
+                placeholder="Buscar por nome ou e-mail"
               />
             </div>
 
@@ -164,7 +164,7 @@ export function UsersTable({ userList }: { userList: UserListData }) {
                     setPage(1);
                   }}
                   className={cn(
-                    "min-h-11 md:min-h-9 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer",
+                    "min-h-11 md:min-h-9 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 cursor-pointer",
                     statusFilter === "all"
                       ? "border-transparent bg-[var(--acento)] text-[var(--on-acento)]"
                       : "border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]",
@@ -182,7 +182,7 @@ export function UsersTable({ userList }: { userList: UserListData }) {
                       setPage(1);
                     }}
                     className={cn(
-                      "min-h-11 md:min-h-9 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer",
+                      "min-h-11 md:min-h-9 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 cursor-pointer",
                       statusFilter === st
                         ? "border-transparent bg-[var(--acento)] text-[var(--on-acento)]"
                         : "border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]",
@@ -251,7 +251,7 @@ export function UsersTable({ userList }: { userList: UserListData }) {
 
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
                       <span>{user.activitySummary ?? "—"}</span>
-                      <span className="tnum">
+                      <span className="tnum font-mono">
                         Último acesso: {formatDatePtBr(user.lastLoginAt)}
                       </span>
                     </div>
@@ -262,7 +262,7 @@ export function UsersTable({ userList }: { userList: UserListData }) {
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[720px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-[var(--border)] text-xs uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] text-xs text-[var(--text-muted)]">
                       <th className="py-2.5 pr-4 font-medium">Usuário</th>
                       <th className="py-2.5 pr-4 font-medium">Perfil / Status</th>
                       <th className="py-2.5 pr-4 font-medium">Atividade</th>
@@ -272,7 +272,7 @@ export function UsersTable({ userList }: { userList: UserListData }) {
                   </thead>
                   <tbody className="divide-y divide-[var(--border)]">
                     {pageItems.map((user) => (
-                      <tr key={user.id} className="align-top">
+                      <tr key={user.id} className="align-top transition-colors duration-150 hover:bg-[var(--surface-2)]/50">
                         <td className="py-3 pr-4">
                           <div className="font-medium text-[var(--text)]">
                             {user.name}
@@ -311,10 +311,10 @@ export function UsersTable({ userList }: { userList: UserListData }) {
                         <td className="py-3 pr-4 text-xs text-[var(--text-muted)]">
                           {user.activitySummary ?? "—"}
                         </td>
-                        <td className="tnum py-3 pr-4 text-xs text-[var(--text-muted)]">
+                        <td className="tnum py-3 pr-4 font-mono text-xs text-[var(--text-muted)]">
                           {formatDatePtBr(user.createdAt)}
                         </td>
-                        <td className="tnum py-3 text-xs text-[var(--text-muted)]">
+                        <td className="tnum py-3 font-mono text-xs text-[var(--text-muted)]">
                           {formatDatePtBr(user.lastLoginAt)}
                         </td>
                       </tr>
@@ -324,7 +324,7 @@ export function UsersTable({ userList }: { userList: UserListData }) {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
-                <span className="tnum">
+                <span className="tnum font-mono">
                   Página {safePage} de {totalPages} · {filtered.length} resultados
                 </span>
                 <div className="flex items-center gap-2">

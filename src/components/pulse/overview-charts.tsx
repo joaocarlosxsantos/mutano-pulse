@@ -39,6 +39,21 @@ const PERIOD_LABELS: Record<PeriodKey, string> = {
   "90d": "últimos 90 dias",
 };
 
+const AXIS_TICK = {
+  fill: "var(--text-muted)",
+  fontSize: 11,
+  fontFamily: "var(--font-mono)",
+} as const;
+
+const TOOLTIP_STYLE = {
+  backgroundColor: "var(--surface)",
+  borderColor: "var(--border)",
+  borderRadius: "8px",
+  color: "var(--text)",
+  fontSize: "12px",
+  fontFamily: "var(--font-mono)",
+} as const;
+
 export function OverviewCharts({ series, sites, period }: OverviewChartsProps) {
   const isClient = useIsClient();
   const [mode, setMode] = useState<"total" | "by_site">("total");
@@ -46,7 +61,7 @@ export function OverviewCharts({ series, sites, period }: OverviewChartsProps) {
   const hasData = series.some((pt) => pt.total > 0);
 
   return (
-    <Card>
+    <Card className="h-full">
       <CardHeader
         title="Acessos comparativos"
         description={`Pageviews sem PII (${PERIOD_LABELS[period]})`}
@@ -61,7 +76,7 @@ export function OverviewCharts({ series, sites, period }: OverviewChartsProps) {
               aria-pressed={mode === "total"}
               onClick={() => setMode("total")}
               className={cn(
-                "min-h-10 md:min-h-8 rounded-md px-3 text-xs font-medium transition-colors cursor-pointer",
+                "min-h-10 md:min-h-8 rounded-md px-3 text-xs font-medium transition-colors duration-150 cursor-pointer",
                 mode === "total"
                   ? "bg-[var(--acento)] text-[var(--on-acento)]"
                   : "text-[var(--text-muted)] hover:text-[var(--text)]",
@@ -74,7 +89,7 @@ export function OverviewCharts({ series, sites, period }: OverviewChartsProps) {
               aria-pressed={mode === "by_site"}
               onClick={() => setMode("by_site")}
               className={cn(
-                "min-h-10 md:min-h-8 rounded-md px-3 text-xs font-medium transition-colors cursor-pointer",
+                "min-h-10 md:min-h-8 rounded-md px-3 text-xs font-medium transition-colors duration-150 cursor-pointer",
                 mode === "by_site"
                   ? "bg-[var(--acento)] text-[var(--on-acento)]"
                   : "text-[var(--text-muted)] hover:text-[var(--text)]",
@@ -87,11 +102,11 @@ export function OverviewCharts({ series, sites, period }: OverviewChartsProps) {
       />
 
       {!hasData ? (
-        <div className="flex h-64 items-center justify-center rounded-lg border border-dashed border-[var(--border)] bg-[var(--surface-2)]/50 p-4 text-center text-sm text-[var(--text-muted)]">
+        <div className="flex h-72 items-center justify-center rounded-lg border border-dashed border-[var(--border)] bg-[var(--surface-2)]/50 p-4 text-center text-sm text-[var(--text-muted)]">
           Nenhum acesso registrado no período selecionado.
         </div>
       ) : !isClient ? (
-        <div className="h-64 animate-pulse rounded-lg bg-[var(--surface-2)]" />
+        <div className="h-72 rounded-lg bg-[var(--surface-2)]" />
       ) : (
         <div className="h-72 w-full min-w-0">
           <ResponsiveContainer width="100%" height="100%">
@@ -102,31 +117,32 @@ export function OverviewCharts({ series, sites, period }: OverviewChartsProps) {
               >
                 <defs>
                   <linearGradient id="pulseTotalViews" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--acento)" stopOpacity={0.35} />
+                    <stop offset="5%" stopColor="var(--acento)" stopOpacity={0.18} />
                     <stop offset="95%" stopColor="var(--acento)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <CartesianGrid
+                  vertical={false}
+                  strokeDasharray="3 3"
+                  stroke="var(--border)"
+                  strokeOpacity={0.8}
+                />
                 <XAxis
                   dataKey="day"
                   tickFormatter={formatShortDayPtBr}
-                  tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-                  stroke="var(--border)"
+                  tick={AXIS_TICK}
+                  tickLine={false}
+                  axisLine={{ stroke: "var(--border)" }}
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-                  stroke="var(--border)"
-                  width={42}
+                  tick={AXIS_TICK}
+                  tickLine={false}
+                  axisLine={false}
+                  width={44}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--surface)",
-                    borderColor: "var(--border)",
-                    borderRadius: "8px",
-                    color: "var(--text)",
-                    fontSize: "12px",
-                  }}
+                  contentStyle={TOOLTIP_STYLE}
                   labelFormatter={(label) => `Dia ${formatShortDayPtBr(String(label))}`}
                 />
                 <Area
@@ -143,27 +159,28 @@ export function OverviewCharts({ series, sites, period }: OverviewChartsProps) {
                 data={series}
                 margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <CartesianGrid
+                  vertical={false}
+                  strokeDasharray="3 3"
+                  stroke="var(--border)"
+                  strokeOpacity={0.8}
+                />
                 <XAxis
                   dataKey="day"
                   tickFormatter={formatShortDayPtBr}
-                  tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-                  stroke="var(--border)"
+                  tick={AXIS_TICK}
+                  tickLine={false}
+                  axisLine={{ stroke: "var(--border)" }}
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-                  stroke="var(--border)"
-                  width={42}
+                  tick={AXIS_TICK}
+                  tickLine={false}
+                  axisLine={false}
+                  width={44}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--surface)",
-                    borderColor: "var(--border)",
-                    borderRadius: "8px",
-                    color: "var(--text)",
-                    fontSize: "12px",
-                  }}
+                  contentStyle={TOOLTIP_STYLE}
                   labelFormatter={(label) => `Dia ${formatShortDayPtBr(String(label))}`}
                 />
                 <Legend wrapperStyle={{ fontSize: "12px" }} />

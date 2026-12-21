@@ -21,7 +21,7 @@ export function MotionCard({
     return (
       <div
         className={cn(
-          "min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs",
+          "min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5",
           className,
         )}
       >
@@ -32,11 +32,11 @@ export function MotionCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 6 }}
+      initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.18, delay, ease: "easeOut" }}
+      transition={{ duration: 0.16, delay, ease: "easeOut" }}
       className={cn(
-        "min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs",
+        "min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5",
         className,
       )}
     >

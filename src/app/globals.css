@@ -1,52 +1,52 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #F5F3EE;
+  --bg: #F4F5F7;
   --surface: #FFFFFF;
-  --surface-2: #EFEDE6;
-  --surface-3: #E6E3DA;
-  --border: #DDD9CE;
-  --text: #14130F;
-  --text-muted: #55524B;
-  --acento: #047857;
+  --surface-2: #ECEEF2;
+  --surface-3: #E2E5EB;
+  --border: #DCE0E6;
+  --text: #111318;
+  --text-muted: #525866;
+  --acento: #0052CC;
   --on-acento: #FFFFFF;
-  --text-in: #0A7A50;
-  --text-out: #C23A2C;
-  --text-warn: #8A5A00;
-  --text-info: #2349C9;
+  --text-in: #0D7A4B;
+  --text-out: #C42B2B;
+  --text-warn: #9A5B00;
+  --text-info: #1D4ED8;
 }
 
 .dark {
   --bg: #000000;
-  --surface: #0E0E11;
-  --surface-2: #18181D;
-  --surface-3: #24242A;
-  --border: #27272F;
-  --text: #FAF8F5;
-  --text-muted: #CBC8BF;
-  --acento: #34D399;
-  --on-acento: #000000;
-  --text-in: #4FD6A0;
-  --text-out: #FF7A6B;
-  --text-warn: #F5BE53;
-  --text-info: #96B6FF;
+  --surface: #0B0D11;
+  --surface-2: #13161D;
+  --surface-3: #1C2029;
+  --border: #222631;
+  --text: #F2F4F8;
+  --text-muted: #9CA3B2;
+  --acento: #38BDF8;
+  --on-acento: #05070A;
+  --text-in: #34D399;
+  --text-out: #F87171;
+  --text-warn: #FBBF24;
+  --text-info: #60A5FA;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     --bg: #000000;
-    --surface: #0E0E11;
-    --surface-2: #18181D;
-    --surface-3: #24242A;
-    --border: #27272F;
-    --text: #FAF8F5;
-    --text-muted: #CBC8BF;
-    --acento: #34D399;
-    --on-acento: #000000;
-    --text-in: #4FD6A0;
-    --text-out: #FF7A6B;
-    --text-warn: #F5BE53;
-    --text-info: #96B6FF;
+    --surface: #0B0D11;
+    --surface-2: #13161D;
+    --surface-3: #1C2029;
+    --border: #222631;
+    --text: #F2F4F8;
+    --text-muted: #9CA3B2;
+    --acento: #38BDF8;
+    --on-acento: #05070A;
+    --text-in: #34D399;
+    --text-out: #F87171;
+    --text-warn: #FBBF24;
+    --text-info: #60A5FA;
   }
 }
 
@@ -60,6 +60,30 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
+  caret-color: var(--acento);
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--acento) 22%, transparent);
+  color: var(--text);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
 }
 
 .tnum {

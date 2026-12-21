@@ -1,13 +1,6 @@
-import {
-  Activity,
-  AlertTriangle,
-  ExternalLink,
-  Eye,
-  Users,
-} from "lucide-react";
+import { AlertTriangle, ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
 import { SITE_STATUS_META } from "@/components/pulse/color-tokens";
-import { MotionCard } from "@/components/pulse/motion-card";
 import { PulseHeader } from "@/components/pulse/pulse-header";
 import {
   ProductBreakdownChart,
@@ -101,6 +94,7 @@ export default async function SiteDashboardPage({
   const statusMeta = SITE_STATUS_META[health.status];
   const needsSnapshot =
     site.capabilities.users || site.capabilities.productMetrics;
+  const maxRouteViews = access.topRoutes[0]?.views ?? 1;
 
   return (
     <div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
@@ -115,7 +109,7 @@ export default async function SiteDashboardPage({
         <Section>
           <Card>
             <div className="flex min-w-0 flex-wrap items-start justify-between gap-4">
-              <div className="min-w-0 space-y-1">
+              <div className="min-w-0 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h2 className="text-xl font-semibold tracking-tight">
                     {site.name}
@@ -147,7 +141,11 @@ export default async function SiteDashboardPage({
                     className="inline-flex items-center gap-1 font-mono text-[var(--acento)] hover:underline"
                   >
                     <span>{site.baseUrl}</span>
-                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    <ExternalLink
+                      className="h-3.5 w-3.5"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
                   </a>
                   {needsSnapshot ? (
                     <span
@@ -166,7 +164,11 @@ export default async function SiteDashboardPage({
                   role="status"
                   className="inline-flex items-center gap-2 rounded-lg border border-[var(--text-warn)]/40 bg-[var(--surface-2)] px-3 py-1.5 text-xs text-[var(--text-warn)]"
                 >
-                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <AlertTriangle
+                    className="h-4 w-4"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
                   <span>Erro no snapshot: {snapshot.lastError}</span>
                 </div>
               ) : null}
@@ -175,106 +177,98 @@ export default async function SiteDashboardPage({
         </Section>
 
         <Section>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <MotionCard delay={0}>
-              <CardHeader
-                title="Saúde & Uptime"
-                description={
-                  site.healthUrl
-                    ? "Monitoramento HTTP periódico"
-                    : "Health check não configurado para este site"
-                }
-                action={
-                  <Activity
-                    className="h-4 w-4 text-[var(--text-in)]"
-                    aria-hidden="true"
-                  />
-                }
-              />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-5">
+              <Card className="h-full">
+                <CardHeader
+                  title="Saúde e uptime"
+                  description={
+                    site.healthUrl
+                      ? "Monitoramento HTTP periódico"
+                      : "Health check não configurado para este site"
+                  }
+                />
 
-              <dl className="mb-4 grid grid-cols-3 gap-3">
-                <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                  <dt className="text-xs text-[var(--text-muted)]">24h</dt>
-                  <dd className="tnum mt-1 text-lg font-semibold">
-                    {health.uptime24h !== null ? `${health.uptime24h}%` : "—"}
-                  </dd>
-                </div>
-                <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                  <dt className="text-xs text-[var(--text-muted)]">7 dias</dt>
-                  <dd className="tnum mt-1 text-lg font-semibold">
-                    {health.uptime7d !== null ? `${health.uptime7d}%` : "—"}
-                  </dd>
-                </div>
-                <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                  <dt className="text-xs text-[var(--text-muted)]">30 dias</dt>
-                  <dd className="tnum mt-1 text-lg font-semibold">
-                    {health.uptime30d !== null ? `${health.uptime30d}%` : "—"}
-                  </dd>
-                </div>
-              </dl>
+                <dl className="mb-4 grid grid-cols-3 gap-3">
+                  <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
+                    <dt className="text-xs text-[var(--text-muted)]">24h</dt>
+                    <dd className="tnum mt-1 text-lg font-semibold">
+                      {health.uptime24h !== null ? `${health.uptime24h}%` : "—"}
+                    </dd>
+                  </div>
+                  <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
+                    <dt className="text-xs text-[var(--text-muted)]">7 dias</dt>
+                    <dd className="tnum mt-1 text-lg font-semibold">
+                      {health.uptime7d !== null ? `${health.uptime7d}%` : "—"}
+                    </dd>
+                  </div>
+                  <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
+                    <dt className="text-xs text-[var(--text-muted)]">30 dias</dt>
+                    <dd className="tnum mt-1 text-lg font-semibold">
+                      {health.uptime30d !== null ? `${health.uptime30d}%` : "—"}
+                    </dd>
+                  </div>
+                </dl>
 
-              <SiteLatencyChart pings={health.recentPings} />
+                <SiteLatencyChart pings={health.recentPings} />
 
-              {health.recentIncidents.length > 0 ? (
-                <div className="mt-4 space-y-2 border-t border-[var(--border)] pt-3">
-                  <h3 className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                    Últimos incidentes
-                  </h3>
-                  <ul className="space-y-1.5 text-xs">
-                    {health.recentIncidents.slice(0, 5).map((inc) => (
-                      <li
-                        key={inc.id}
-                        className="flex items-center justify-between gap-2 text-[var(--text-out)]"
-                      >
-                        <span className="truncate font-mono">
-                          {inc.errorCode ?? "bad_status"}
-                          {inc.statusCode ? ` (HTTP ${inc.statusCode})` : ""}
-                        </span>
-                        <span className="tnum shrink-0 text-[var(--text-muted)]">
-                          {formatDateTimePtBr(inc.checkedAt)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </MotionCard>
+                {health.recentIncidents.length > 0 ? (
+                  <div className="mt-4 space-y-2 border-t border-[var(--border)] pt-3">
+                    <h3 className="text-xs font-medium text-[var(--text-muted)]">
+                      Últimos incidentes
+                    </h3>
+                    <ul className="space-y-1.5 text-xs">
+                      {health.recentIncidents.slice(0, 5).map((inc) => (
+                        <li
+                          key={inc.id}
+                          className="flex items-center justify-between gap-2 text-[var(--text-out)]"
+                        >
+                          <span className="truncate font-mono">
+                            {inc.errorCode ?? "bad_status"}
+                            {inc.statusCode ? ` (HTTP ${inc.statusCode})` : ""}
+                          </span>
+                          <span className="tnum shrink-0 font-mono text-[var(--text-muted)]">
+                            {formatDateTimePtBr(inc.checkedAt)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </Card>
+            </div>
 
-            <MotionCard delay={0.04}>
-              <CardHeader
-                title="Acessos no período"
-                description="Telemetria de pageviews sem PII"
-                action={
-                  <Eye
-                    className="h-4 w-4 text-[var(--text-info)]"
-                    aria-hidden="true"
-                  />
-                }
-              />
+            <div className="min-w-0 lg:col-span-7">
+              <Card className="h-full">
+                <CardHeader
+                  title="Acessos no período"
+                  description="Telemetria de pageviews sem PII"
+                />
 
-              <dl className="mb-4 grid grid-cols-3 gap-3">
-                <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                  <dt className="text-xs text-[var(--text-muted)]">Hoje</dt>
-                  <dd className="tnum mt-1 text-lg font-semibold">
-                    {access.today.toLocaleString("pt-BR")}
-                  </dd>
-                </div>
-                <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                  <dt className="text-xs text-[var(--text-muted)]">7 dias</dt>
-                  <dd className="tnum mt-1 text-lg font-semibold">
-                    {access.last7d.toLocaleString("pt-BR")}
-                  </dd>
-                </div>
-                <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                  <dt className="text-xs text-[var(--text-muted)]">Período</dt>
-                  <dd className="tnum mt-1 text-lg font-semibold">
-                    {access.periodTotal.toLocaleString("pt-BR")}
-                  </dd>
-                </div>
-              </dl>
+                <dl className="mb-4 grid grid-cols-3 gap-3">
+                  <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
+                    <dt className="text-xs text-[var(--text-muted)]">Hoje</dt>
+                    <dd className="tnum mt-1 text-lg font-semibold">
+                      {access.today.toLocaleString("pt-BR")}
+                    </dd>
+                  </div>
+                  <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
+                    <dt className="text-xs text-[var(--text-muted)]">7 dias</dt>
+                    <dd className="tnum mt-1 text-lg font-semibold">
+                      {access.last7d.toLocaleString("pt-BR")}
+                    </dd>
+                  </div>
+                  <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
+                    <dt className="text-xs text-[var(--text-muted)]">Período</dt>
+                    <dd className="tnum mt-1 text-lg font-semibold">
+                      {access.periodTotal.toLocaleString("pt-BR")}
+                    </dd>
+                  </div>
+                </dl>
 
-              <SiteDailyAccessChart dailyViews={access.dailyViews} />
-            </MotionCard>
+                <SiteDailyAccessChart dailyViews={access.dailyViews} />
+              </Card>
+            </div>
           </div>
         </Section>
 
@@ -290,24 +284,38 @@ export default async function SiteDashboardPage({
               </p>
             ) : (
               <ol className="divide-y divide-[var(--border)]">
-                {access.topRoutes.map((item, idx) => (
-                  <li
-                    key={item.route}
-                    className="flex min-w-0 items-center justify-between gap-3 py-2.5 text-sm"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="tnum w-5 shrink-0 font-mono text-xs text-[var(--text-muted)]">
-                        {idx + 1}.
-                      </span>
-                      <span className="truncate font-mono text-xs text-[var(--text)]">
-                        {item.route}
-                      </span>
-                    </div>
-                    <span className="tnum shrink-0 font-mono text-xs font-semibold">
-                      {item.views.toLocaleString("pt-BR")}
-                    </span>
-                  </li>
-                ))}
+                {access.topRoutes.map((item, idx) => {
+                  const barPct = Math.max(
+                    4,
+                    Math.round((item.views / maxRouteViews) * 100),
+                  );
+                  return (
+                    <li
+                      key={item.route}
+                      className="space-y-1.5 py-2.5 text-sm first:pt-0 last:pb-0"
+                    >
+                      <div className="flex min-w-0 items-center justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="tnum w-5 shrink-0 font-mono text-xs text-[var(--text-muted)]">
+                            {idx + 1}.
+                          </span>
+                          <span className="truncate font-mono text-xs text-[var(--text)]">
+                            {item.route}
+                          </span>
+                        </div>
+                        <span className="tnum shrink-0 font-mono text-xs font-semibold">
+                          {item.views.toLocaleString("pt-BR")}
+                        </span>
+                      </div>
+                      <div className="ml-8 h-1 overflow-hidden rounded-full bg-[var(--surface-2)]">
+                        <div
+                          className="h-full rounded-full bg-[var(--acento)]"
+                          style={{ width: `${barPct}%` }}
+                        />
+                      </div>
+                    </li>
+                  );
+                })}
               </ol>
             )}
           </Card>
@@ -321,6 +329,7 @@ export default async function SiteDashboardPage({
             >
               <AlertTriangle
                 className="mt-0.5 h-5 w-5 shrink-0 text-[var(--text-warn)]"
+                strokeWidth={1.5}
                 aria-hidden="true"
               />
               <div className="min-w-0 space-y-1">
@@ -345,12 +354,6 @@ export default async function SiteDashboardPage({
               <CardHeader
                 title="Resumo de usuários"
                 description="Métricas consolidadas do último snapshot"
-                action={
-                  <Users
-                    className="h-4 w-4 text-[var(--acento)]"
-                    aria-hidden="true"
-                  />
-                }
               />
               <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">

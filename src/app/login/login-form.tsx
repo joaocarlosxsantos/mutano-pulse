@@ -46,7 +46,7 @@ export function LoginForm() {
       {state.error ? (
         <div
           role="alert"
-          className="rounded-lg border border-[var(--text-out)]/30 bg-[var(--text-out)]/10 px-3 py-2 text-sm text-[var(--text-out)]"
+          className="rounded-lg border border-[var(--text-out)]/40 bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text-out)]"
         >
           {state.error}
         </div>
@@ -55,7 +55,7 @@ export function LoginForm() {
       <SubmitButton
         variant="primary"
         className="w-full"
-        pendingLabel="Entrando..."
+        pendingLabel="Entrando"
       >
         Entrar
       </SubmitButton>

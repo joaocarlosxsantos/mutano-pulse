@@ -24,12 +24,25 @@ import type {
 import { formatShortDayPtBr } from "./color-tokens";
 import { useIsClient } from "./use-is-client";
 
+const AXIS_TICK = {
+  fill: "var(--text-muted)",
+  fontSize: 11,
+  fontFamily: "var(--font-mono)",
+} as const;
+
+const AXIS_TICK_SM = {
+  fill: "var(--text-muted)",
+  fontSize: 10,
+  fontFamily: "var(--font-mono)",
+} as const;
+
 const TOOLTIP_STYLE = {
   backgroundColor: "var(--surface)",
   borderColor: "var(--border)",
   borderRadius: "8px",
   color: "var(--text)",
   fontSize: "12px",
+  fontFamily: "var(--font-mono)",
 } as const;
 
 export function SiteLatencyChart({ pings }: { pings: SitePingPoint[] }) {
@@ -37,37 +50,44 @@ export function SiteLatencyChart({ pings }: { pings: SitePingPoint[] }) {
 
   if (pings.length === 0) {
     return (
-      <div className="flex h-36 items-center justify-center rounded-lg border border-dashed border-[var(--border)] bg-[var(--surface-2)]/50 p-3 text-xs text-[var(--text-muted)]">
+      <div className="flex h-40 items-center justify-center rounded-lg border border-dashed border-[var(--border)] bg-[var(--surface-2)]/50 p-3 text-xs text-[var(--text-muted)]">
         Sem histórico de pings HTTP ainda.
       </div>
     );
   }
 
   if (!isClient) {
-    return <div className="h-36 animate-pulse rounded-lg bg-[var(--surface-2)]" />;
+    return <div className="h-40 rounded-lg bg-[var(--surface-2)]" />;
   }
 
   return (
-    <div className="h-36 w-full min-w-0">
+    <div className="h-40 w-full min-w-0">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={pings} margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="pulseLatencyGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="var(--text-info)" stopOpacity={0.35} />
+              <stop offset="5%" stopColor="var(--text-info)" stopOpacity={0.18} />
               <stop offset="95%" stopColor="var(--text-info)" stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+          <CartesianGrid
+            vertical={false}
+            strokeDasharray="3 3"
+            stroke="var(--border)"
+            strokeOpacity={0.8}
+          />
           <XAxis
             dataKey="label"
-            tick={{ fill: "var(--text-muted)", fontSize: 10 }}
-            stroke="var(--border)"
+            tick={AXIS_TICK_SM}
+            tickLine={false}
+            axisLine={{ stroke: "var(--border)" }}
           />
           <YAxis
             unit="ms"
-            tick={{ fill: "var(--text-muted)", fontSize: 10 }}
-            stroke="var(--border)"
-            width={44}
+            tick={AXIS_TICK_SM}
+            tickLine={false}
+            axisLine={false}
+            width={46}
           />
           <Tooltip contentStyle={TOOLTIP_STYLE} />
           <Area
@@ -94,18 +114,18 @@ export function SiteDailyAccessChart({
 
   if (!hasViews) {
     return (
-      <div className="flex h-56 items-center justify-center rounded-lg border border-dashed border-[var(--border)] bg-[var(--surface-2)]/50 p-4 text-sm text-[var(--text-muted)]">
+      <div className="flex h-60 items-center justify-center rounded-lg border border-dashed border-[var(--border)] bg-[var(--surface-2)]/50 p-4 text-sm text-[var(--text-muted)]">
         Sem pageviews registrados neste período.
       </div>
     );
   }
 
   if (!isClient) {
-    return <div className="h-56 animate-pulse rounded-lg bg-[var(--surface-2)]" />;
+    return <div className="h-60 rounded-lg bg-[var(--surface-2)]" />;
   }
 
   return (
-    <div className="h-56 w-full min-w-0">
+    <div className="h-60 w-full min-w-0">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart
           data={dailyViews}
@@ -113,22 +133,29 @@ export function SiteDailyAccessChart({
         >
           <defs>
             <linearGradient id="pulseSiteViews" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="var(--acento)" stopOpacity={0.35} />
+              <stop offset="5%" stopColor="var(--acento)" stopOpacity={0.18} />
               <stop offset="95%" stopColor="var(--acento)" stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+          <CartesianGrid
+            vertical={false}
+            strokeDasharray="3 3"
+            stroke="var(--border)"
+            strokeOpacity={0.8}
+          />
           <XAxis
             dataKey="day"
             tickFormatter={formatShortDayPtBr}
-            tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-            stroke="var(--border)"
+            tick={AXIS_TICK}
+            tickLine={false}
+            axisLine={{ stroke: "var(--border)" }}
           />
           <YAxis
             allowDecimals={false}
-            tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-            stroke="var(--border)"
-            width={40}
+            tick={AXIS_TICK}
+            tickLine={false}
+            axisLine={false}
+            width={42}
           />
           <Tooltip
             contentStyle={TOOLTIP_STYLE}
@@ -204,7 +231,7 @@ export function UserGrowthTimeline({
                 aria-pressed={range === opt.key}
                 onClick={() => setRange(opt.key)}
                 className={cn(
-                  "min-h-10 md:min-h-8 rounded-md px-3 text-xs font-medium transition-colors cursor-pointer",
+                  "min-h-10 md:min-h-8 rounded-md px-3 text-xs font-medium transition-colors duration-150 cursor-pointer",
                   range === opt.key
                     ? "bg-[var(--acento)] text-[var(--on-acento)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text)]",
@@ -251,7 +278,7 @@ export function UserGrowthTimeline({
           Sem dados de crescimento disponíveis no snapshot.
         </div>
       ) : !isClient ? (
-        <div className="h-64 animate-pulse rounded-lg bg-[var(--surface-2)]" />
+        <div className="h-64 rounded-lg bg-[var(--surface-2)]" />
       ) : (
         <div className="h-64 w-full min-w-0">
           <ResponsiveContainer width="100%" height="100%">
@@ -261,30 +288,38 @@ export function UserGrowthTimeline({
             >
               <defs>
                 <linearGradient id="pulseUserTotal" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--acento)" stopOpacity={0.3} />
+                  <stop offset="5%" stopColor="var(--acento)" stopOpacity={0.18} />
                   <stop offset="95%" stopColor="var(--acento)" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+              <CartesianGrid
+                vertical={false}
+                strokeDasharray="3 3"
+                stroke="var(--border)"
+                strokeOpacity={0.8}
+              />
               <XAxis
                 dataKey="day"
                 tickFormatter={formatShortDayPtBr}
-                tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-                stroke="var(--border)"
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={{ stroke: "var(--border)" }}
               />
               <YAxis
                 yAxisId="left"
                 allowDecimals={false}
-                tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-                stroke="var(--border)"
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={false}
                 width={42}
               />
               <YAxis
                 yAxisId="right"
                 orientation="right"
                 allowDecimals={false}
-                tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-                stroke="var(--border)"
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={false}
                 width={36}
               />
               <Tooltip
@@ -330,7 +365,7 @@ export function ProductSeriesChart({
           Sem pontos registrados.
         </div>
       ) : !isClient ? (
-        <div className="h-48 animate-pulse rounded-lg bg-[var(--surface-2)]" />
+        <div className="h-48 rounded-lg bg-[var(--surface-2)]" />
       ) : (
         <div className="h-52 w-full min-w-0">
           <ResponsiveContainer width="100%" height="100%">
@@ -346,22 +381,29 @@ export function ProductSeriesChart({
                   x2="0"
                   y2="1"
                 >
-                  <stop offset="5%" stopColor="var(--acento)" stopOpacity={0.35} />
+                  <stop offset="5%" stopColor="var(--acento)" stopOpacity={0.18} />
                   <stop offset="95%" stopColor="var(--acento)" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+              <CartesianGrid
+                vertical={false}
+                strokeDasharray="3 3"
+                stroke="var(--border)"
+                strokeOpacity={0.8}
+              />
               <XAxis
                 dataKey="day"
                 tickFormatter={formatShortDayPtBr}
-                tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-                stroke="var(--border)"
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={{ stroke: "var(--border)" }}
               />
               <YAxis
                 allowDecimals={false}
                 unit={series.unit ? ` ${series.unit}` : undefined}
-                tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-                stroke="var(--border)"
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={false}
                 width={44}
               />
               <Tooltip
@@ -399,7 +441,7 @@ export function ProductBreakdownChart({
           Sem itens de distribuição.
         </div>
       ) : !isClient ? (
-        <div className="h-48 animate-pulse rounded-lg bg-[var(--surface-2)]" />
+        <div className="h-48 rounded-lg bg-[var(--surface-2)]" />
       ) : (
         <div className="h-52 w-full min-w-0">
           <ResponsiveContainer width="100%" height="100%">
@@ -407,16 +449,23 @@ export function ProductBreakdownChart({
               data={breakdown.items}
               margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+              <CartesianGrid
+                vertical={false}
+                strokeDasharray="3 3"
+                stroke="var(--border)"
+                strokeOpacity={0.8}
+              />
               <XAxis
                 dataKey="label"
-                tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-                stroke="var(--border)"
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={{ stroke: "var(--border)" }}
               />
               <YAxis
                 allowDecimals={false}
-                tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-                stroke="var(--border)"
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={false}
                 width={40}
               />
               <Tooltip contentStyle={TOOLTIP_STYLE} />

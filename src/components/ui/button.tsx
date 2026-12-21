@@ -32,7 +32,7 @@ const variantClasses: Record<ButtonVariant, string> = {
     "bg-transparent text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] border border-transparent",
   danger:
     "bg-[var(--text-out)] text-white hover:opacity-90 border border-transparent",
-  cta: "bg-[var(--acento)] text-[var(--on-acento)] hover:opacity-90 border border-transparent font-semibold",
+  cta: "bg-[var(--acento)] text-[var(--on-acento)] hover:opacity-90 border border-transparent font-medium",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -52,7 +52,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--acento)] disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--acento)] disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
         variantClasses[variant],
         sizeClasses[size],
         className,
