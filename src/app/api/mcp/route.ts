@@ -40,7 +40,7 @@ function unauthorized() {
 
 // Retorna resposta de erro se a requisição deve ser bloqueada.
 async function guard(request: Request): Promise<NextResponse | null> {
-  const auth = authenticateMcpRequest(request);
+  const auth = await authenticateMcpRequest(request);
   if (!auth.ok) {
     return unauthorized();
   }
