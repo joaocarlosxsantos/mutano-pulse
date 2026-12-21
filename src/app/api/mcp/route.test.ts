@@ -7,6 +7,11 @@ vi.mock("@/server/rate-limit", () => ({
   hashIpShort: vi.fn(() => "hash123"),
 }));
 
+// Sem banco nos testes de rota: só o PULSE_MCP_TOKEN de ambiente é avaliado.
+vi.mock("@/server/mcp/tokens", () => ({
+  verifyDbMcpToken: vi.fn(async () => false),
+}));
+
 vi.mock("@/server/mcp/server", () => ({
   handleMcpJsonRpcRequest: vi.fn(),
   getMcpServerMetadata: vi.fn(() => ({ name: "pulse", tools: [] })),

@@ -30,6 +30,28 @@ export const adminUsers = pgTable("admin_users", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// Só o hash SHA-256 do token é persistido; o valor bruto é exibido uma única vez.
+export const mcpTokens = pgTable(
+  "mcp_tokens",
+  {
+    id: varchar("id", { length: 40 }).primaryKey(),
+    name: varchar("name", { length: 80 }).notNull(),
+    tokenPrefix: varchar("token_prefix", { length: 16 }).notNull(),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+    createdByAdminId: varchar("created_by_admin_id", { length: 32 }).references(
+      () => adminUsers.id,
+      { onDelete: "set null" },
+    ),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("mcp_tokens_created_by_idx").on(table.createdByAdminId),
+    index("mcp_tokens_revoked_idx").on(table.revokedAt),
+  ],
+);
+
 export const rateLimits = pgTable("rate_limits", {
   key: text("key").primaryKey(),
   count: integer("count").notNull(),
