@@ -73,7 +73,7 @@ async function runWithConcurrency<T, R>(
   return results;
 }
 
-export async function POST(request: Request): Promise<NextResponse> {
+async function handleCronHealth(request: Request): Promise<NextResponse> {
   if (!isAuthorizedCronRequest(request)) {
     return NextResponse.json(
       { error: "unauthorized" },
@@ -165,4 +165,12 @@ export async function POST(request: Request): Promise<NextResponse> {
       { status: 500, headers: NO_STORE_HEADERS },
     );
   }
+}
+
+export async function GET(request: Request): Promise<NextResponse> {
+  return handleCronHealth(request);
+}
+
+export async function POST(request: Request): Promise<NextResponse> {
+  return handleCronHealth(request);
 }

@@ -5,6 +5,11 @@ export default defineConfig({
   out: "./drizzle",
   dialect: "postgresql",
   dbCredentials: {
-    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL ?? "",
+    url:
+      process.env.DIRECT_URL?.trim() ||
+      process.env.POSTGRES_URL_NON_POOLING?.trim() ||
+      process.env.DATABASE_URL?.trim() ||
+      process.env.POSTGRES_URL?.trim() ||
+      "",
   },
 });

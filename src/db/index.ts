@@ -7,8 +7,16 @@ export type PulseDatabase = PostgresJsDatabase<typeof schema>;
 let cachedClient: ReturnType<typeof postgres> | null = null;
 let cachedDb: PulseDatabase | null = null;
 
+function getDatabaseUrl(): string | undefined {
+  return (
+    process.env.DATABASE_URL?.trim() ||
+    process.env.POSTGRES_URL?.trim() ||
+    undefined
+  );
+}
+
 export function hasDatabaseUrl(): boolean {
-  return Boolean(process.env.DATABASE_URL?.trim());
+  return Boolean(getDatabaseUrl());
 }
 
 /**
@@ -20,9 +28,9 @@ export function getDb(): PulseDatabase {
     return cachedDb;
   }
 
-  const connectionString = process.env.DATABASE_URL?.trim();
+  const connectionString = getDatabaseUrl();
   if (!connectionString) {
-    throw new Error("DATABASE_URL is not configured.");
+    throw new Error("DATABASE_URL (or POSTGRES_URL) is not configured.");
   }
 
   cachedClient = postgres(connectionString, {
