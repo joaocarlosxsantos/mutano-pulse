@@ -45,7 +45,7 @@ export default async function ConfiguracoesPage({
     <div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
       <PulseHeader username={session.username} showMonitoringBar={false} />
 
-      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         <SettingsShell
           initialTab={tab}
           mcpUrl={`${pulseOrigin}/api/mcp`}

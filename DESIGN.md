@@ -72,5 +72,5 @@ Todos os pares de texto/fundo atingem contraste mínimo **WCAG AA >= 4.5:1** nos
   - Controles, botões, inputs e células internas: `8px` (`rounded-lg`)
   - Pills de status e segmentos internos: `6px` (`rounded-md`) ou `rounded-full` apenas em badges compactos de status.
 - **Ícones:** Exclusivamente `lucide-react` em `16px` (`h-4 w-4`) ou `18px` (`h-[18px] w-[18px]`) com `strokeWidth={1.5}` (sem emojis como ícone).
-- **Alvos táteis:** `min-h-11 md:min-h-9` em todos os controles interativos, com focus ring visível (`outline-2 outline-offset-2 outline-[var(--acento)]`).
+- **Alvos táteis:** `min-h-11 md:min-h-9` em todos os controles interativos, com focus ring visível só no foco por teclado (`focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--acento)]`).
 - **Motion:** Transições explícitas (`transition-colors`, `transition-[transform,opacity]`) de `150ms–180ms` `ease-out`, sem bounce, sem `transition-all` e respeitando `prefers-reduced-motion` + `useReducedMotion()`.
