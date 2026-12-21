@@ -126,6 +126,23 @@ function siteToFormState(site: SiteAdminView): SiteFormState {
   };
 }
 
+function extractOriginPreview(rawBaseUrl: string): string | null {
+  const trimmed = rawBaseUrl.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return null;
+    }
+    if (parsed.username || parsed.password) {
+      return null;
+    }
+    return `${parsed.protocol}//${parsed.host}`;
+  } catch {
+    return null;
+  }
+}
+
 function splitLines(text: string): string[] {
   return text
     .split(/\r?\n|,/)
@@ -188,6 +205,29 @@ export function SitesManager({
     () => sites.filter((site) => site.active).length,
     [sites],
   );
+
+  const originPreview = useMemo(
+    () => extractOriginPreview(formState.baseUrl),
+    [formState.baseUrl],
+  );
+
+  const allowedOriginsHint = originPreview
+    ? formState.access
+      ? `Uma origem por linha. Se vazio e Acessos estiver marcado, usa ${originPreview}.`
+      : "Uma origem por linha. Preenchimento automático só ocorre com Acessos marcado."
+    : "Uma origem por linha. Se vazio, usa a origem da URL base quando Acessos estiver marcado.";
+
+  const healthUrlHint = originPreview
+    ? formState.health
+      ? `Se vazio e Saúde estiver marcado, usa ${originPreview}/api/health.`
+      : "Preenchimento automático só ocorre com Saúde marcado."
+    : "Se vazio, usa <origem>/api/health quando Saúde estiver marcado.";
+
+  const snapshotUrlHint = originPreview
+    ? formState.users || formState.productMetrics
+      ? `Se vazio e Usuários ou Métricas estiver marcado, usa ${originPreview}/api/pulse/snapshot.`
+      : "Preenchimento automático só ocorre com Usuários ou Métricas marcado."
+    : "Se vazio, usa <origem>/api/pulse/snapshot quando Usuários ou Métricas estiver marcado.";
 
   function openCreateModal() {
     setEditingSite(null);
@@ -862,7 +902,7 @@ export function SitesManager({
               <Field
                 label="Origens permitidas (CORS)"
                 htmlFor="site-allowed-origins"
-                hint="Uma origem por linha."
+                hint={allowedOriginsHint}
                 error={fieldErrors.allowedOrigins}
               >
                 <textarea
@@ -875,7 +915,7 @@ export function SitesManager({
                       allowedOriginsText: e.target.value,
                     }))
                   }
-                  placeholder="https://..."
+                  placeholder={originPreview ?? "https://..."}
                   className="w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 font-mono text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--acento)]"
                 />
               </Field>
@@ -952,6 +992,7 @@ export function SitesManager({
                 <Field
                   label="URL de health check"
                   htmlFor="site-health-url"
+                  hint={healthUrlHint}
                   error={fieldErrors.healthUrl}
                 >
                   <Input
@@ -964,13 +1005,18 @@ export function SitesManager({
                         healthUrl: e.target.value,
                       }))
                     }
-                    placeholder="https://.../api/health"
+                    placeholder={
+                      originPreview
+                        ? `${originPreview}/api/health`
+                        : "https://.../api/health"
+                    }
                   />
                 </Field>
 
                 <Field
                   label="URL de snapshot"
                   htmlFor="site-snapshot-url"
+                  hint={snapshotUrlHint}
                   error={fieldErrors.snapshotUrl}
                 >
                   <Input
@@ -983,7 +1029,11 @@ export function SitesManager({
                         snapshotUrl: e.target.value,
                       }))
                     }
-                    placeholder="https://.../api/pulse/snapshot"
+                    placeholder={
+                      originPreview
+                        ? `${originPreview}/api/pulse/snapshot`
+                        : "https://.../api/pulse/snapshot"
+                    }
                   />
                 </Field>
               </div>

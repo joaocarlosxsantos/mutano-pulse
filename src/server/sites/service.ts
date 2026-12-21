@@ -207,6 +207,30 @@ function formatSafeUrlError(err: unknown, label: string): string {
   return `${label} inválida.`;
 }
 
+export function applySiteOriginDefaults(data: SiteInput): SiteInput {
+  const origin = normalizeOriginEntry(data.baseUrl);
+  if (!origin) {
+    return data;
+  }
+
+  return {
+    ...data,
+    allowedOrigins:
+      data.allowedOrigins.length === 0 && data.capabilities.access
+        ? [origin]
+        : data.allowedOrigins,
+    healthUrl:
+      !data.healthUrl && data.capabilities.health
+        ? `${origin}/api/health`
+        : data.healthUrl,
+    snapshotUrl:
+      !data.snapshotUrl &&
+      (data.capabilities.users || data.capabilities.productMetrics)
+        ? `${origin}/api/pulse/snapshot`
+        : data.snapshotUrl,
+  };
+}
+
 export async function validateSiteInput(
   rawInput: unknown,
   urlOptions?: AssertSafeUrlOptions,
@@ -227,13 +251,17 @@ export async function validateSiteInput(
     };
   }
 
-  const data = parsed.data;
+  let data = parsed.data;
   const fieldErrors: Record<string, string> = {};
 
   try {
     await assertSafeExternalUrl(data.baseUrl, urlOptions);
   } catch (err) {
     fieldErrors.baseUrl = formatSafeUrlError(err, "URL base");
+  }
+
+  if (!fieldErrors.baseUrl) {
+    data = applySiteOriginDefaults(data);
   }
 
   if (data.healthUrl) {
