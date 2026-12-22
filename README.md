@@ -22,11 +22,13 @@ Configure as variáveis abaixo no ambiente local (`.env`) e no projeto Vercel (c
 - `APP_ENCRYPTION_KEY` — Chave para cifrar os segredos de snapshot dos sites em AES-256-GCM.
 - `CRON_SECRET` — Token Bearer (>= 32 caracteres, sem placeholders) para autenticar `GET`/`POST` em `/api/cron/health`.
 - `ADMIN_INITIAL_PASSWORD` — Senha inicial temporária usada apenas pelo script `admin:seed` (>= 8 caracteres; troca obrigatória no primeiro login).
-- `PULSE_MCP_TOKEN` — Token Bearer do servidor MCP em `/api/mcp` (>= 32 caracteres, sem placeholders). Se ausente ou inválido, o endpoint responde 401.
+- `PULSE_MCP_TOKEN` — Opcional (legado/bootstrap). Token Bearer do servidor MCP em `/api/mcp` (>= 32 caracteres, sem placeholders). O endpoint também aceita tokens ativos criados no painel em `/configuracoes` (aba **MCP e agentes**); se nenhuma fonte tiver token válido, responde 401.
 
 ## Conectar um Agente ao MCP
 
-O endpoint `POST /api/mcp` implementa MCP (Streamable HTTP, JSON-RPC 2.0, protocolo `2025-03-26`). Envie o token no header:
+O endpoint `POST /api/mcp` implementa MCP (Streamable HTTP, JSON-RPC 2.0, protocolo `2025-03-26`).
+
+Para autenticar, gere um token (`mp_mcp_...`) em `/configuracoes` (aba **MCP e agentes**) — ele é exibido uma única vez, armazenado apenas como hash SHA-256 e pode ser revogado a qualquer momento — ou use a variável `PULSE_MCP_TOKEN`. A mesma aba também exibe o JSON pronto de configuração (`mcpServers`). Envie o token no header:
 
 ```bash
 curl -X POST https://<seu-dominio>/api/mcp \
