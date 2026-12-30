@@ -2,6 +2,7 @@
 
 import {
   Globe,
+  LayoutGrid,
   LogOut,
   Moon,
   RefreshCw,
@@ -69,6 +70,7 @@ export function PulseHeader({
   );
 
   const isSitesActive = pathname?.startsWith("/sites") ?? false;
+  const isVitrineActive = pathname?.startsWith("/vitrine") ?? false;
   const isSettingsActive = pathname?.startsWith("/configuracoes") ?? false;
 
   useEffect(() => {
@@ -177,7 +179,7 @@ export function PulseHeader({
 
           <nav
             aria-label="Navegação principal"
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex min-w-0 flex-wrap items-center gap-1.5"
           >
             <Link
               href="/sites"
@@ -189,6 +191,22 @@ export function PulseHeader({
             >
               <Globe className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               <span>Sites</span>
+            </Link>
+
+            <Link
+              href="/vitrine"
+              aria-current={isVitrineActive ? "page" : undefined}
+              className={cn(
+                NAV_LINK_CLASS,
+                isVitrineActive ? NAV_LINK_ACTIVE : NAV_LINK_IDLE,
+              )}
+            >
+              <LayoutGrid
+                className="h-4 w-4"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+              <span>Vitrine</span>
             </Link>
 
             <Link
