@@ -21,7 +21,6 @@ const CHROME_FALLBACK_IDS = new Set([
   "portfolio",
   "enviodeemail",
   "rotina",
-  "mutano-pulse",
 ]);
 
 const SITES = [
@@ -33,7 +32,6 @@ const SITES = [
   { id: "analise-de-dados-futebol", url: "https://analisededadosfutebol.vercel.app" },
   { id: "enviodeemail", url: "https://enviodeemail.vercel.app" },
   { id: "rotina", url: "https://rotina-self.vercel.app" },
-  { id: "mutano-pulse", url: "https://mutano-pulse.vercel.app" },
 ];
 
 function sleep(ms) {

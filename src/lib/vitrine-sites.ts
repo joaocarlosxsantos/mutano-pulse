@@ -66,13 +66,6 @@ export const VITRINE_SITES: readonly VitrineSite[] = [
     previewImage: "/previews/rotina.webp",
     previewAlt: "Pré-visualização do site Rotina",
   },
-  {
-    id: "mutano-pulse",
-    name: "Mutano Pulse",
-    url: "https://mutano-pulse.vercel.app",
-    previewImage: "/previews/mutano-pulse.webp",
-    previewAlt: "Pré-visualização do site Mutano Pulse",
-  },
 ] as const;
 
 export function formatVitrineHost(url: string): string {
