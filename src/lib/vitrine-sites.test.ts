@@ -5,7 +5,7 @@ import { VITRINE_SITES } from "./vitrine-sites";
 
 describe("vitrine-sites manifest", () => {
   it("contém URLs https válidas e únicas para todos os sites", () => {
-    expect(VITRINE_SITES).toHaveLength(9);
+    expect(VITRINE_SITES).toHaveLength(8);
 
     const seenIds = new Set<string>();
     const seenUrls = new Set<string>();
